@@ -8,6 +8,14 @@
 
 ---
 
+## Disclaimer / Haftungsausschluss
+
+> **Deutsch:** Dieses Projekt befindet sich noch in der aktiven Entwicklung und wird ohne jegliche Garantie oder Gewährleistung („wie besehen“) bereitgestellt. Es kann jederzeit zu Datenverlust kommen – unter anderem durch Umstellungen von Datenbanken, Änderungen an Konfigurationen oder Anpassungen des Dienstes. Bitte erstelle daher regelmäßig eigene Backups (z. B. über den JSON-Export). Der Dienst, die Domain und/oder dieses Repository können jederzeit und ohne Vorankündigung geändert oder eingestellt werden. Da es sich um ein Projekt für private Zwecke handelt, besteht keinerlei Anspruch oder Recht auf Verfügbarkeit.
+>
+> **English:** This project is still under active development and is provided "as is", without any warranty or guarantee of any kind. Data loss may occur at any time—including due to database migrations, configuration changes, or service updates. Please create regular backups (e.g., via JSON export). The service, domain, and/or this repository may be modified or discontinued at any time without notice. As this is a project for private purposes, there is no right or entitlement to availability.
+
+---
+
 ## 🇩🇪 Deutsch
 
 Da Google Chrome ab Werk auf der Startseite („Neuer Tab“) leider stark limitiert ist (nur 8 anpinnbare Verknüpfungen), bietet dieses Tool eine schlanke, eigenständige Alternative als **einzelne HTML-Datei (`index.html`)**.
