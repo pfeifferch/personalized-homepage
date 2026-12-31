@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startseite – Lesezeichen & Nachrichten</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0d1320',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Dezente Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Drag & Drop Hervorhebung */
+    .bookmark-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    .bookmark-card.drag-over {
+      outline: 2px dashed #3b82f6;
+      outline-offset: 2px;
+      background-color: rgba(59, 130, 246, 0.08);
+    }
+
+    /* Weiches Einblenden */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-slate-925 dark:text-slate-100 transition-colors duration-200 selection:bg-blue-500/30">
+
+  <!-- Dezente Kopfzeile -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-100/75 dark:bg-slate-925/75 border-b border-transparent transition-all duration-200" id="topHeader">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <!-- Uhrzeit & Datum links (sehr dezent) -->
+      <div class="flex items-baseline gap-3 select-none">
+        <span id="clockTime" class="text-sm font-semibold tracking-tight text-slate-700 dark:text-slate-200 tabular-nums">--:--</span>
+        <span id="clockDate" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">--</span>
+      </div>
+
+      <!-- Rechte Ecke: Dezente Controls -->
+      <div class="flex items-center gap-1.5">
+        <!-- Theme Toggle -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          title="Design wechseln (Hell / Dunkel)"
+          aria-label="Design wechseln"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        >
+          <!-- Sonne (im Dark-Mode sichtbar) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Mond (im Light-Mode sichtbar) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Bearbeiten-Modus Toggle (Zahnrad) -->
+        <button
+          id="editModeToggleBtn"
+          type="button"
+          title="Bearbeiten-Modus umschalten"
+          aria-label="Bearbeiten-Modus umschalten"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-20 space-y-10 transition-all duration-200">
+
+    <!-- Anpassbare Begrüßung (wird komplett ausgeblendet, wenn leer) -->
+    <section id="greetingSection" class="hidden pt-4 pb-2 text-center select-none animate-fade-in-up">
+      <h1 id="greetingText" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800 dark:text-slate-100"></h1>
+    </section>
+
+    <!-- Aktionsleiste für den Bearbeiten-Modus (standardmäßig komplett ausgeblendet) -->
+    <section
+      id="editToolbar"
+      class="hidden animate-fade-in-up rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700/80 shadow-sm p-3 sm:p-4"
+      aria-label="Bearbeitungsleiste"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+          <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">Bearbeiten-Modus aktiv</span>
+          <span id="bookmarkCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0 Lesezeichen</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="addBookmarkBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Neues Lesezeichen
+          </button>
+
+          <button
+            id="importJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Importieren
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Exportieren
+          </button>
+
+          <button
+            id="deleteAllBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+            Alle löschen
+          </button>
+
+          <button
+            id="doneEditingBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            Fertig
+          </button>
+        </div>
+      </div>
+
+      <!-- Zusätzliche Einstellungen: Begrüßung & Leere Felder -->
+      <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-1 items-center gap-2">
+          <label for="greetingInput" class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">Begrüßung:</label>
+          <input
+            id="greetingInput"
+            type="text"
+            placeholder="z. B. Guten Tag, Max (leer lassen zum Ausblenden)"
+            class="w-full max-w-sm px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          />
+          <button
+            id="clearGreetingBtn"
+            type="button"
+            title="Begrüßung löschen"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
+          <input
+            id="hideEmptySlotsToggle"
+            type="checkbox"
+            class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500/50 bg-slate-50 dark:bg-slate-900"
+          />
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Leere Lesezeichen-Felder ausblenden</span>
+        </label>
+      </div>
+
+      <!-- Kurzer Hinweis zum Umsortieren -->
+      <p class="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+        Tipp: Kacheln lassen sich per Drag &amp; Drop oder mit den Pfeiltasten links/rechts umsortieren. Alle Änderungen werden sofort lokal in IndexedDB gespeichert.
+      </p>
+    </section>
+
+    <!-- Lesezeichen-Raster (4 Spalten x mind. 6 Reihen auf Desktop) -->
+    <section aria-label="Lesezeichen">
+      <div
+        id="bookmarksGrid"
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
+        <!-- Kacheln werden dynamisch aus IndexedDB gerendert -->
+      </div>
+    </section>
+
+    <!-- Newsfeed / Discover Bereich -->
+    <section id="newsSection" class="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+              <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"></path>
+            </svg>
+            Nachrichten / Discover
+          </h2>
+          <p id="activeFeedLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Quelle: wird geladen...
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Feed-Konfiguration (nur im Bearbeiten-Modus sichtbar) -->
+          <button
+            id="configureFeedBtn"
+            type="button"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path>
+              <circle cx="5" cy="19" r="1"></circle>
+            </svg>
+            RSS-Feed anpassen
+          </button>
+
+          <!-- Aktualisieren -->
+          <button
+            id="refreshFeedBtn"
+            type="button"
+            title="Nachrichten aktualisieren"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+          >
+            <svg id="refreshFeedIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Transparenter Hinweis zu Chrome Discover -->
+      <div class="rounded-xl bg-slate-200/50 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-start gap-3">
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          <strong class="font-medium text-slate-700 dark:text-slate-300">Hinweis zu Chrome Discover:</strong>
+          Aus Sicherheitsgründen (Same-Origin-Policy / Browser-Sandbox) erlaubt Chrome normalen Webseiten keinen direkten Zugriff auf den internen „Chrome Discover“-Feed. Stattdessen nutzt diese Seite einen echten RSS-Feed-Reader. Im Bearbeiten-Modus (Zahnrad oben rechts) kannst du beliebige eigene RSS-Feeds (z.&nbsp;B. Tagesschau, Heise, Golem) einstellen.
+        </p>
+      </div>
+
+      <!-- News-Karten Grid -->
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Wird dynamisch befüllt -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Lesezeichen anlegen / bearbeiten -->
+  <div id="bookmarkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+        <h3 id="bookmarkModalTitle" class="text-base font-semibold text-slate-800 dark:text-slate-100">Neues Lesezeichen</h3>
+        <button id="closeBookmarkModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookmarkForm" class="p-5 space-y-4">
+        <input type="hidden" id="bookmarkIdInput" />
+
+        <div>
+          <label for="bookmarkTitleInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Titel *</label>
+          <input
+            id="bookmarkTitleInput"
+            type="text"
+            required
+            placeholder="z. B. YouTube"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label for="bookmarkUrlInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">URL *</label>
+          <input
+            id="bookmarkUrlInput"
+            type="text"
+            required
+            placeholder="https://www.youtube.com"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+          />
+          <p class="mt-1 text-[11px] text-slate-400">https:// wird automatisch ergänzt, falls es fehlt.</p>
+        </div>
+
+        <div>
+          <label for="bookmarkIconInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Eigene Icon-URL (optional)</label>
+          <input
+            id="bookmarkIconInput"
+            type="url"
+            placeholder="Leer lassen für automatisches Favicon"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Akzentfarbe für Fallback-Icon</label>
+          <div id="colorPickerRow" class="flex flex-wrap gap-2">
+            <!-- Farbpunkte werden per JS gerendert -->
+          </div>
+          <input type="hidden" id="bookmarkColorInput" value="#3b82f6" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            id="cancelBookmarkModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors"
+          >
+            Speichern
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RSS-Feed anpassen -->
+  <div id="feedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100">RSS-Feed anpassen</h3>
+        <button id="closeFeedModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <span class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Schnellauswahl (deutsche Feeds)</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset-name="Tagesschau" data-preset-url="https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+              Tagesschau
+            </button>
+            <button type="button" data-preset-name="Heise Online" data-preset-url="https://www.heise.de/rss/heise-atom.xml" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+              Heise Online
+            </button>
+            <button type="button" data-preset-name="Golem.de" data-preset-url="https://rss.golem.de/rss.php?feed=RSS2.0" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+              Golem.de
+            </button>
+            <button type="button" data-preset-name="Spiegel" data-preset-url="https://www.spiegel.de/schlagzeilen/tops/index.rss" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+              Spiegel
+            </button>
+          </div>
+        </div>
+
+        <form id="feedForm" class="space-y-3">
+          <div>
+            <label for="feedNameInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Name der Quelle</label>
+            <input
+              id="feedNameInput"
+              type="text"
+              required
+              placeholder="z. B. Tagesschau"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            />
+          </div>
+
+          <div>
+            <label for="feedUrlInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">RSS-Feed-URL</label>
+            <input
+              id="feedUrlInput"
+              type="url"
+              required
+              placeholder="https://..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            />
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2">
+            <button id="cancelFeedModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              Abbrechen
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+              Speichern &amp; laden
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Import-Optionen (Ersetzen oder Zusammenführen) -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700/80">
+        <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100">Lesezeichen importieren</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="importSummaryText" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Es wurden 0 Lesezeichen in der Datei gefunden.
+        </p>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <button id="importCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            Abbrechen
+          </button>
+          <button id="importMergeBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100">
+            Zusammenführen
+          </button>
+          <button id="importReplaceBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+            Alle ersetzen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Benutzerdefinierte Bestätigung (statt confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="p-5 space-y-3">
+        <h3 id="confirmModalTitle" class="text-base font-semibold text-slate-800 dark:text-slate-100">Bestätigen</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700/80 flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          Abbrechen
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+          Löschen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-Benachrichtigung -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. KONFIGURATION & KONSTANTEN
+      ===================================================================== */
+      const DB_NAME = 'ChromeNewTabDB';
+      const DB_VERSION = 1;
+      const STORE_BOOKMARKS = 'bookmarks';
+      const STORE_SETTINGS = 'settings';
+      const MIN_SLOTS = 24; // Mindestens 4 Spalten x 6 Reihen
+
+      const ACCENT_COLORS = [
+        '#3b82f6', // Blau
+        '#6366f1', // Indigo
+        '#8b5cf6', // Violett
+        '#ec4899', // Pink
+        '#f43f5e', // Rose
+        '#f97316', // Orange
+        '#eab308', // Gelb
+        '#10b981', // Smaragd
+        '#06b6d4', // Cyan
+        '#64748b', // Slate
+      ];
+
+      // Sinnvolle Beispiel-Lesezeichen (24 Stück = direkt volles 4x6-Raster beim ersten Start)
+      const DEFAULT_BOOKMARKS = [
+        { title: 'Google', url: 'https://www.google.de', color: '#3b82f6' },
+        { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
+        { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
+        { title: 'Google Drive', url: 'https://drive.google.com', color: '#10b981' },
+        { title: 'Google Maps', url: 'https://maps.google.de', color: '#22c55e' },
+        { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#0ea5e9' },
+        { title: 'Heise Online', url: 'https://www.heise.de', color: '#f97316' },
+        { title: 'Golem.de', url: 'https://www.golem.de', color: '#06b6d4' },
+        { title: 'Wikipedia', url: 'https://de.wikipedia.org', color: '#64748b' },
+        { title: 'GitHub', url: 'https://github.com', color: '#334155' },
+        { title: 'ChatGPT', url: 'https://chatgpt.com', color: '#10b981' },
+        { title: 'Gemini', url: 'https://gemini.google.com', color: '#6366f1' },
+        { title: 'Amazon', url: 'https://www.amazon.de', color: '#f59e0b' },
+        { title: 'eBay', url: 'https://www.ebay.de', color: '#3b82f6' },
+        { title: 'Kleinanzeigen', url: 'https://www.kleinanzeigen.de', color: '#84cc16' },
+        { title: 'PayPal', url: 'https://www.paypal.com/de', color: '#2563eb' },
+        { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
+        { title: 'X / Twitter', url: 'https://x.com', color: '#475569' },
+        { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
+        { title: 'Spotify', url: 'https://open.spotify.com', color: '#22c55e' },
+        { title: 'Netflix', url: 'https://www.netflix.com', color: '#dc2626' },
+        { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
+        { title: 'DeepL', url: 'https://www.deepl.com/de/translator', color: '#0f172a' },
+        { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#0ea5e9' },
+      ];
+
+      const DEFAULT_FEED = {
+        name: 'Tagesschau',
+        url: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
+      };
+
+      // Fallback-Nachrichten, falls der Browser offline ist oder der Proxy blockiert wird
+      const FALLBACK_NEWS = [
+        {
+          title: 'RSS-Feed konnte aktuell nicht live abgerufen werden',
+          link: DEFAULT_FEED.url,
+          pubDate: new Date().toISOString(),
+          description: 'Bitte prüfe deine Internetverbindung oder versuche es gleich erneut. Du kannst im Bearbeiten-Modus (Zahnrad oben rechts) auch jederzeit eine andere RSS-Quelle auswählen.',
+          thumbnail: '',
+          source: 'Hinweis',
+        },
+        {
+          title: 'Eigene Lesezeichen sicher in IndexedDB gespeichert',
+          link: '#bookmarksGrid',
+          pubDate: new Date().toISOString(),
+          description: 'Alle deine Kacheln liegen lokal in deinem Browser. Nutze den JSON-Export im Bearbeiten-Modus, um regelmäßig ein Backup anzulegen.',
+          thumbnail: '',
+          source: 'Startseite',
+        },
+        {
+          title: 'Tipp: Bearbeiten-Modus über das Zahnrad oben rechts',
+          link: '#topHeader',
+          pubDate: new Date().toISOString(),
+          description: 'Im normalen Alltag bleiben alle Bearbeiten- und Import/Export-Elemente ausgeblendet, damit der Fokus rein auf deinen Lesezeichen liegt.',
+          thumbnail: '',
+          source: 'Startseite',
+        },
+      ];
+
+      /* =====================================================================
+         2. STATE & DOM-REFERENZEN
+      ===================================================================== */
+      let db = null;
+      let bookmarks = [];
+      let isEditMode = false;
+      let currentFeed = { ...DEFAULT_FEED };
+      let pendingImportData = null;
+      let draggedBookmarkId = null;
+      let greetingTextValue = '';
+      let hideEmptySlots = false;
+
+      const el = {
+        topHeader: document.getElementById('topHeader'),
+        mainContent: document.getElementById('mainContent'),
+        greetingSection: document.getElementById('greetingSection'),
+        greetingText: document.getElementById('greetingText'),
+        greetingInput: document.getElementById('greetingInput'),
+        clearGreetingBtn: document.getElementById('clearGreetingBtn'),
+        hideEmptySlotsToggle: document.getElementById('hideEmptySlotsToggle'),
+        clockTime: document.getElementById('clockTime'),
+        clockDate: document.getElementById('clockDate'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        editModeToggleBtn: document.getElementById('editModeToggleBtn'),
+        editToolbar: document.getElementById('editToolbar'),
+        bookmarkCountBadge: document.getElementById('bookmarkCountBadge'),
+        addBookmarkBtn: document.getElementById('addBookmarkBtn'),
+        importJsonBtn: document.getElementById('importJsonBtn'),
+        importFileInput: document.getElementById('importFileInput'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        deleteAllBtn: document.getElementById('deleteAllBtn'),
+        doneEditingBtn: document.getElementById('doneEditingBtn'),
+        bookmarksGrid: document.getElementById('bookmarksGrid'),
+        activeFeedLabel: document.getElementById('activeFeedLabel'),
+        configureFeedBtn: document.getElementById('configureFeedBtn'),
+        refreshFeedBtn: document.getElementById('refreshFeedBtn'),
+        refreshFeedIcon: document.getElementById('refreshFeedIcon'),
+        newsGrid: document.getElementById('newsGrid'),
+        // Bookmark Modal
+        bookmarkModal: document.getElementById('bookmarkModal'),
+        bookmarkModalTitle: document.getElementById('bookmarkModalTitle'),
+        bookmarkForm: document.getElementById('bookmarkForm'),
+        bookmarkIdInput: document.getElementById('bookmarkIdInput'),
+        bookmarkTitleInput: document.getElementById('bookmarkTitleInput'),
+        bookmarkUrlInput: document.getElementById('bookmarkUrlInput'),
+        bookmarkIconInput: document.getElementById('bookmarkIconInput'),
+        bookmarkColorInput: document.getElementById('bookmarkColorInput'),
+        colorPickerRow: document.getElementById('colorPickerRow'),
+        closeBookmarkModalBtn: document.getElementById('closeBookmarkModalBtn'),
+        cancelBookmarkModalBtn: document.getElementById('cancelBookmarkModalBtn'),
+        // Feed Modal
+        feedModal: document.getElementById('feedModal'),
+        feedForm: document.getElementById('feedForm'),
+        feedNameInput: document.getElementById('feedNameInput'),
+        feedUrlInput: document.getElementById('feedUrlInput'),
+        closeFeedModalBtn: document.getElementById('closeFeedModalBtn'),
+        cancelFeedModalBtn: document.getElementById('cancelFeedModalBtn'),
+        // Import Modal
+        importModal: document.getElementById('importModal'),
+        importSummaryText: document.getElementById('importSummaryText'),
+        importCancelBtn: document.getElementById('importCancelBtn'),
+        importMergeBtn: document.getElementById('importMergeBtn'),
+        importReplaceBtn: document.getElementById('importReplaceBtn'),
+        // Confirm Modal
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        // Toast
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      /* =====================================================================
+         3. INDEXEDDB-DATENBANKSCHICHT
+      ===================================================================== */
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+          request.onupgradeneeded = (event) => {
+            const database = event.target.result;
+            if (!database.objectStoreNames.contains(STORE_BOOKMARKS)) {
+              const store = database.createObjectStore(STORE_BOOKMARKS, { keyPath: 'id' });
+              store.createIndex('order', 'order', { unique: false });
+            }
+            if (!database.objectStoreNames.contains(STORE_SETTINGS)) {
+              database.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+            }
+          };
+
+          request.onsuccess = (event) => resolve(event.target.result);
+          request.onerror = (event) => reject(event.target.error);
+        });
+      }
+
+      function dbGetAllBookmarks() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readonly');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const sorted = (req.result || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            resolve(sorted);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPutBookmark(item) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbDeleteBookmark(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbReplaceAllBookmarks(items) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          store.clear();
+          items.forEach((item, index) => {
+            store.put({
+              ...item,
+              order: index,
+            });
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbGetSetting(key, fallback = null) {
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_SETTINGS, 'readonly');
+          const store = tx.objectStore(STORE_SETTINGS);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+          req.onerror = () => resolve(fallback);
+        });
+      }
+
+      function dbSetSetting(key, value) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+          const store = tx.objectStore(STORE_SETTINGS);
+          const req = store.put({ key, value });
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      /* =====================================================================
+         4. HILFSFUNKTIONEN
+      ===================================================================== */
+      function generateId() {
+        if (window.crypto && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'bm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function normalizeUrl(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function extractDomain(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch {
+          return url;
+        }
+      }
+
+      function getFaviconUrl(bookmark) {
+        if (bookmark.iconUrl && bookmark.iconUrl.trim()) {
+          return bookmark.iconUrl.trim();
+        }
+        return `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(bookmark.url)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function formatRelativeDate(dateStr) {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '';
+        const diffMs = Date.now() - d.getTime();
+        const diffMin = Math.floor(diffMs / 60000);
+        if (diffMin < 1) return 'Gerade eben';
+        if (diffMin < 60) return `vor ${diffMin} Min.`;
+        const diffStd = Math.floor(diffMin / 60);
+        if (diffStd < 24) return `vor ${diffStd} Std.`;
+        return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-800 dark:bg-slate-700 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border animate-fade-in-up ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
+      }
+
+      function openConfirmModal({ title, message, okText = 'Löschen' }) {
+        return new Promise((resolve) => {
+          el.confirmModalTitle.textContent = title;
+          el.confirmModalMessage.textContent = message;
+          el.confirmOkBtn.textContent = okText;
+          el.confirmModal.classList.remove('hidden');
+          el.confirmModal.classList.add('flex');
+
+          const cleanup = (result) => {
+            el.confirmModal.classList.add('hidden');
+            el.confirmModal.classList.remove('flex');
+            el.confirmOkBtn.removeEventListener('click', onOk);
+            el.confirmCancelBtn.removeEventListener('click', onCancel);
+            resolve(result);
+          };
+
+          const onOk = () => cleanup(true);
+          const onCancel = () => cleanup(false);
+
+          el.confirmOkBtn.addEventListener('click', onOk);
+          el.confirmCancelBtn.addEventListener('click', onCancel);
+        });
+      }
+
+      /* =====================================================================
+         5. UHRZEIT, THEME & BEGRÜßUNG
+      ===================================================================== */
+      function updateGreetingUI() {
+        const trimmed = (greetingTextValue || '').trim();
+        if (trimmed) {
+          el.greetingText.textContent = trimmed;
+          el.greetingSection.classList.remove('hidden');
+          el.mainContent.classList.remove('pt-2', 'space-y-6');
+          el.mainContent.classList.add('pt-6', 'space-y-10');
+        } else {
+          el.greetingText.textContent = '';
+          el.greetingSection.classList.add('hidden');
+          el.mainContent.classList.remove('pt-6', 'space-y-10');
+          el.mainContent.classList.add('pt-2', 'space-y-6');
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        el.clockTime.textContent = now.toLocaleTimeString('de-DE', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        el.clockDate.textContent = now.toLocaleDateString('de-DE', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        });
+      }
+
+      async function applyTheme(theme) {
+        const html = document.documentElement;
+        if (theme === 'light') {
+          html.classList.remove('dark');
+        } else {
+          html.classList.add('dark');
+        }
+        await dbSetSetting('theme', theme);
+      }
+
+      /* =====================================================================
+         6. LESEZEICHEN RENDERN (inkl. 4x6-Raster & Drag & Drop)
+      ===================================================================== */
+      function renderBookmarks() {
+        el.bookmarksGrid.innerHTML = '';
+        el.bookmarkCountBadge.textContent = `${bookmarks.length} Lesezeichen`;
+
+        bookmarks.forEach((bm, index) => {
+          const card = document.createElement('div');
+          card.className = 'bookmark-card group relative rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-500/60 shadow-sm hover:shadow-md transition-all duration-150 overflow-hidden';
+          card.dataset.id = bm.id;
+
+          if (isEditMode) {
+            card.draggable = true;
+            card.addEventListener('dragstart', handleDragStart);
+            card.addEventListener('dragend', handleDragEnd);
+            card.addEventListener('dragover', handleDragOver);
+            card.addEventListener('dragleave', handleDragLeave);
+            card.addEventListener('drop', handleDrop);
+          }
+
+          const domain = extractDomain(bm.url);
+          const initial = (bm.title || domain || '?').trim().charAt(0).toUpperCase();
+          const fallbackColor = bm.color || '#3b82f6';
+          const faviconUrl = getFaviconUrl(bm);
+
+          const linkEl = document.createElement('a');
+          linkEl.href = bm.url;
+          linkEl.className = 'flex items-center gap-3.5 p-3.5 sm:p-4 h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500/50 rounded-2xl';
+          if (isEditMode) {
+            linkEl.addEventListener('click', (e) => {
+              e.preventDefault();
+              openBookmarkModal(bm);
+            });
+          }
+
+          // Icon-Container mit automatischem Fallback auf farbigen Buchstaben
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'relative shrink-0 w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60';
+
+          const fallbackDiv = document.createElement('div');
+          fallbackDiv.className = 'w-full h-full flex items-center justify-center text-white font-bold text-base select-none';
+          fallbackDiv.style.backgroundColor = fallbackColor;
+          fallbackDiv.textContent = initial;
+
+          const img = document.createElement('img');
+          img.src = faviconUrl;
+          img.alt = bm.title;
+          img.loading = 'lazy';
+          img.className = 'w-6 h-6 object-contain';
+          img.onerror = () => {
+            img.remove();
+            iconWrap.appendChild(fallbackDiv);
+          };
+
+          iconWrap.appendChild(img);
+
+          // Titel & Domain
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0 flex-1';
+          textWrap.innerHTML = `
+            <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              ${escapeHtml(bm.title)}
+            </div>
+            <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate mt-0.5">
+              ${escapeHtml(domain)}
+            </div>
+          `;
+
+          linkEl.appendChild(iconWrap);
+          linkEl.appendChild(textWrap);
+          card.appendChild(linkEl);
+
+          // Aktions-Overlay nur im Bearbeiten-Modus sichtbar
+          if (isEditMode) {
+            const controls = document.createElement('div');
+            controls.className = 'absolute top-1.5 right-1.5 flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 shadow-sm';
+
+            // Nach links verschieben
+            if (index > 0) {
+              const leftBtn = createIconActionButton('Nach links', 'move-left', () => moveBookmark(index, index - 1));
+              controls.appendChild(leftBtn);
+            }
+            // Nach rechts verschieben
+            if (index < bookmarks.length - 1) {
+              const rightBtn = createIconActionButton('Nach rechts', 'move-right', () => moveBookmark(index, index + 1));
+              controls.appendChild(rightBtn);
+            }
+            // Bearbeiten
+            const editBtn = createIconActionButton('Bearbeiten', 'edit', () => openBookmarkModal(bm));
+            controls.appendChild(editBtn);
+            // Löschen
+            const delBtn = createIconActionButton('Löschen', 'delete', () => handleDeleteBookmark(bm));
+            controls.appendChild(delBtn);
+
+            card.appendChild(controls);
+          }
+
+          el.bookmarksGrid.appendChild(card);
+        });
+
+        // Leere Slots auffüllen, damit das 4x6-Raster (24 Slots) stets sichtbar bleibt
+        // Im normalen Ansichtsmodus ausblenden, falls die Option aktiviert ist
+        const shouldShowEmptySlots = isEditMode || !hideEmptySlots;
+        const emptyCount = shouldShowEmptySlots ? Math.max(0, MIN_SLOTS - bookmarks.length) : 0;
+        for (let i = 0; i < emptyCount; i++) {
+          const emptyCard = document.createElement('button');
+          emptyCard.type = 'button';
+          if (isEditMode) {
+            emptyCard.className = 'rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 bg-transparent hover:bg-blue-50/40 dark:hover:bg-blue-950/20 p-4 flex items-center justify-center gap-2 text-xs font-medium text-slate-400 hover:text-blue-500 transition-colors min-h-[74px] cursor-pointer';
+            emptyCard.innerHTML = `
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Slot belegen
+            `;
+            emptyCard.addEventListener('click', () => openBookmarkModal(null));
+          } else {
+            emptyCard.disabled = true;
+            emptyCard.className = 'rounded-2xl border border-dashed border-slate-200/70 dark:border-slate-800/70 bg-slate-200/20 dark:bg-slate-900/30 min-h-[74px] cursor-default';
+            emptyCard.setAttribute('aria-hidden', 'true');
+          }
+          el.bookmarksGrid.appendChild(emptyCard);
+        }
+      }
+
+      function createIconActionButton(title, type, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = title;
+        const base = 'p-1 rounded-md transition-colors cursor-pointer ';
+        if (type === 'delete') {
+          btn.className = base + 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>';
+        } else if (type === 'edit') {
+          btn.className = base + 'text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/15';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+        } else if (type === 'move-left') {
+          btn.className = base + 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+        } else if (type === 'move-right') {
+          btn.className = base + 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        }
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onClick();
+        });
+        return btn;
+      }
+
+      /* =====================================================================
+         7. DRAG & DROP + UMSORTIEREN
+      ===================================================================== */
+      function handleDragStart(e) {
+        draggedBookmarkId = this.dataset.id;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', draggedBookmarkId);
+      }
+
+      function handleDragEnd() {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.bookmark-card.drag-over').forEach((el) => el.classList.remove('drag-over'));
+      }
+
+      function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (this.dataset.id !== draggedBookmarkId) {
+          this.classList.add('drag-over');
+        }
+      }
+
+      function handleDragLeave() {
+        this.classList.remove('drag-over');
+      }
+
+      async function handleDrop(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        const targetId = this.dataset.id;
+        if (!draggedBookmarkId || draggedBookmarkId === targetId) return;
+
+        const fromIndex = bookmarks.findIndex((b) => b.id === draggedBookmarkId);
+        const toIndex = bookmarks.findIndex((b) => b.id === targetId);
+        if (fromIndex === -1 || toIndex === -1) return;
+
+        await moveBookmark(fromIndex, toIndex);
+      }
+
+      async function moveBookmark(fromIndex, toIndex) {
+        const [moved] = bookmarks.splice(fromIndex, 1);
+        bookmarks.splice(toIndex, 0, moved);
+        bookmarks = bookmarks.map((item, idx) => ({ ...item, order: idx }));
+        await dbReplaceAllBookmarks(bookmarks);
+        renderBookmarks();
+      }
+
+      /* =====================================================================
+         8. BEARBEITEN-MODUS & CRUD
+      ===================================================================== */
+      function setEditMode(active) {
+        isEditMode = active;
+        if (isEditMode) {
+          el.editToolbar.classList.remove('hidden');
+          el.configureFeedBtn.classList.remove('hidden');
+          el.configureFeedBtn.classList.add('inline-flex');
+          el.editModeToggleBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'dark:text-white');
+          el.editModeToggleBtn.classList.remove('text-slate-400', 'dark:text-slate-500');
+        } else {
+          el.editToolbar.classList.add('hidden');
+          el.configureFeedBtn.classList.add('hidden');
+          el.configureFeedBtn.classList.remove('inline-flex');
+          el.editModeToggleBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'dark:text-white');
+          el.editModeToggleBtn.classList.add('text-slate-400', 'dark:text-slate-500');
+        }
+        renderBookmarks();
+      }
+
+      function renderColorPicker() {
+        el.colorPickerRow.innerHTML = '';
+        ACCENT_COLORS.forEach((color) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-7 h-7 rounded-full border-2 border-transparent transition-transform hover:scale-110 focus:outline-none';
+          btn.style.backgroundColor = color;
+          btn.dataset.color = color;
+          btn.addEventListener('click', () => {
+            el.bookmarkColorInput.value = color;
+            updateColorPickerSelection();
+          });
+          el.colorPickerRow.appendChild(btn);
+        });
+      }
+
+      function updateColorPickerSelection() {
+        const selected = el.bookmarkColorInput.value;
+        el.colorPickerRow.querySelectorAll('button').forEach((btn) => {
+          if (btn.dataset.color === selected) {
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-blue-500', 'dark:ring-offset-slate-850', 'scale-110');
+          } else {
+            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-500', 'dark:ring-offset-slate-850', 'scale-110');
+          }
+        });
+      }
+
+      function openBookmarkModal(bookmark = null) {
+        if (bookmark) {
+          el.bookmarkModalTitle.textContent = 'Lesezeichen bearbeiten';
+          el.bookmarkIdInput.value = bookmark.id;
+          el.bookmarkTitleInput.value = bookmark.title;
+          el.bookmarkUrlInput.value = bookmark.url;
+          el.bookmarkIconInput.value = bookmark.iconUrl || '';
+          el.bookmarkColorInput.value = bookmark.color || ACCENT_COLORS[0];
+        } else {
+          el.bookmarkModalTitle.textContent = 'Neues Lesezeichen';
+          el.bookmarkIdInput.value = '';
+          el.bookmarkTitleInput.value = '';
+          el.bookmarkUrlInput.value = '';
+          el.bookmarkIconInput.value = '';
+          el.bookmarkColorInput.value = ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)];
+        }
+        updateColorPickerSelection();
+        el.bookmarkModal.classList.remove('hidden');
+        el.bookmarkModal.classList.add('flex');
+        setTimeout(() => el.bookmarkTitleInput.focus(), 50);
+      }
+
+      function closeBookmarkModal() {
+        el.bookmarkModal.classList.add('hidden');
+        el.bookmarkModal.classList.remove('flex');
+      }
+
+      async function handleBookmarkFormSubmit(e) {
+        e.preventDefault();
+        const id = el.bookmarkIdInput.value || generateId();
+        const title = el.bookmarkTitleInput.value.trim();
+        const url = normalizeUrl(el.bookmarkUrlInput.value);
+        const iconUrl = el.bookmarkIconInput.value.trim();
+        const color = el.bookmarkColorInput.value || '#3b82f6';
+
+        if (!title || !url) {
+          showToast('Bitte Titel und URL eingeben.', 'error');
+          return;
+        }
+
+        const existingIndex = bookmarks.findIndex((b) => b.id === id);
+        if (existingIndex !== -1) {
+          const updated = { ...bookmarks[existingIndex], title, url, iconUrl, color };
+          bookmarks[existingIndex] = updated;
+          await dbPutBookmark(updated);
+          showToast('Lesezeichen aktualisiert.', 'success');
+        } else {
+          const created = { id, title, url, iconUrl, color, order: bookmarks.length };
+          bookmarks.push(created);
+          await dbPutBookmark(created);
+          showToast('Lesezeichen hinzugefügt.', 'success');
+        }
+
+        closeBookmarkModal();
+        renderBookmarks();
+      }
+
+      async function handleDeleteBookmark(bm) {
+        const confirmed = await openConfirmModal({
+          title: 'Lesezeichen löschen',
+          message: `Möchtest du „${bm.title}“ wirklich entfernen?`,
+          okText: 'Löschen',
+        });
+        if (!confirmed) return;
+
+        await dbDeleteBookmark(bm.id);
+        bookmarks = bookmarks.filter((b) => b.id !== bm.id);
+        bookmarks = bookmarks.map((item, idx) => ({ ...item, order: idx }));
+        await dbReplaceAllBookmarks(bookmarks);
+        renderBookmarks();
+        showToast('Lesezeichen gelöscht.', 'info');
+      }
+
+      async function handleDeleteAllBookmarks() {
+        if (bookmarks.length === 0) return;
+        const confirmed = await openConfirmModal({
+          title: 'Alle Lesezeichen löschen',
+          message: `Sollen wirklich alle ${bookmarks.length} Lesezeichen unwiderruflich gelöscht werden?`,
+          okText: 'Alle löschen',
+        });
+        if (!confirmed) return;
+
+        bookmarks = [];
+        await dbReplaceAllBookmarks([]);
+        renderBookmarks();
+        showToast('Alle Lesezeichen wurden gelöscht.', 'info');
+      }
+
+      /* =====================================================================
+         9. IMPORT & EXPORT (JSON)
+      ===================================================================== */
+      function handleExportJson() {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          feed: currentFeed,
+          bookmarks: bookmarks.map(({ id, title, url, iconUrl, color, order }) => ({
+            id,
+            title,
+            url,
+            iconUrl: iconUrl || '',
+            color: color || '#3b82f6',
+            order: order ?? 0,
+          })),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `startseite-lesezeichen-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON-Backup wurde heruntergeladen.', 'success');
+      }
+
+      function handleImportFileSelected(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const rawList = Array.isArray(parsed) ? parsed : parsed.bookmarks;
+            if (!Array.isArray(rawList)) {
+              throw new Error('Ungültiges Format');
+            }
+            const cleaned = rawList
+              .filter((item) => item && item.title && item.url)
+              .map((item, idx) => ({
+                id: item.id || generateId(),
+                title: String(item.title).trim(),
+                url: normalizeUrl(String(item.url)),
+                iconUrl: item.iconUrl ? String(item.iconUrl).trim() : '',
+                color: item.color || ACCENT_COLORS[idx % ACCENT_COLORS.length],
+                order: idx,
+              }));
+
+            if (cleaned.length === 0) {
+              showToast('Keine gültigen Lesezeichen in der Datei gefunden.', 'error');
+              return;
+            }
+
+            pendingImportData = {
+              bookmarks: cleaned,
+              feed: parsed.feed && parsed.feed.url ? parsed.feed : null,
+            };
+            el.importSummaryText.textContent = `In der Datei wurden ${cleaned.length} Lesezeichen gefunden. Möchtest du deine aktuellen Lesezeichen komplett ersetzen oder die neuen anhängen?`;
+            el.importModal.classList.remove('hidden');
+            el.importModal.classList.add('flex');
+          } catch {
+            showToast('Die JSON-Datei konnte nicht gelesen werden.', 'error');
+          } finally {
+            el.importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      async function finalizeImport(mode) {
+        if (!pendingImportData) return;
+        if (mode === 'replace') {
+          bookmarks = pendingImportData.bookmarks.map((item, idx) => ({ ...item, order: idx }));
+        } else {
+          const existingUrls = new Set(bookmarks.map((b) => b.url));
+          const additions = pendingImportData.bookmarks
+            .filter((b) => !existingUrls.has(b.url))
+            .map((b) => ({ ...b, id: generateId() }));
+          bookmarks = [...bookmarks, ...additions].map((item, idx) => ({ ...item, order: idx }));
+        }
+        await dbReplaceAllBookmarks(bookmarks);
+
+        if (pendingImportData.feed && mode === 'replace') {
+          currentFeed = pendingImportData.feed;
+          await dbSetSetting('feed', currentFeed);
+          loadNewsFeed();
+        }
+
+        pendingImportData = null;
+        el.importModal.classList.add('hidden');
+        el.importModal.classList.remove('flex');
+        renderBookmarks();
+        showToast(mode === 'replace' ? 'Lesezeichen ersetzt.' : 'Lesezeichen zusammengeführt.', 'success');
+      }
+
+      /* =====================================================================
+         10. NEWSFEED (RSS-to-JSON mit Fallback)
+      ===================================================================== */
+      function renderNewsSkeleton() {
+        el.newsGrid.innerHTML = Array.from({ length: 6 })
+          .map(
+            () => `
+          <div class="rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 p-4 space-y-3 animate-pulse">
+            <div class="h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            <div class="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded"></div>
+            <div class="h-4 w-3/4 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            <div class="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded"></div>
+          </div>`
+          )
+          .join('');
+      }
+
+      function renderNewsCards(items) {
+        el.newsGrid.innerHTML = '';
+        items.slice(0, 9).forEach((item) => {
+          const card = document.createElement('a');
+          card.href = item.link || '#';
+          if (item.link && item.link.startsWith('http')) {
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+          }
+          card.className = 'group rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-500/60 shadow-sm hover:shadow-md transition-all duration-150 overflow-hidden flex flex-col justify-between p-4';
+
+          const cleanDesc = stripHtml(item.description || '').slice(0, 140);
+          const dateLabel = formatRelativeDate(item.pubDate);
+
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+                <span class="font-medium text-blue-600 dark:text-blue-400 truncate">${escapeHtml(item.source || currentFeed.name)}</span>
+                <span class="shrink-0">${escapeHtml(dateLabel)}</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
+                ${escapeHtml(item.title)}
+              </h3>
+              ${cleanDesc ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(cleanDesc)}${cleanDesc.length >= 140 ? '…' : ''}</p>` : ''}
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-blue-500 transition-colors">
+              Weiterlesen →
+            </div>
+          `;
+          el.newsGrid.appendChild(card);
+        });
+      }
+
+      async function loadNewsFeed() {
+        el.activeFeedLabel.textContent = `Quelle: ${currentFeed.name} (${extractDomain(currentFeed.url)})`;
+        el.refreshFeedIcon.classList.add('animate-spin');
+        renderNewsSkeleton();
+
+        try {
+          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(currentFeed.url)}`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
+            throw new Error('Keine Einträge');
+          }
+          renderNewsCards(
+            data.items.map((item) => ({
+              title: item.title,
+              link: item.link,
+              pubDate: item.pubDate,
+              description: item.description,
+              source: currentFeed.name,
+            }))
+          );
+        } catch {
+          renderNewsCards(FALLBACK_NEWS);
+        } finally {
+          el.refreshFeedIcon.classList.remove('animate-spin');
+        }
+      }
+
+      function openFeedModal() {
+        el.feedNameInput.value = currentFeed.name;
+        el.feedUrlInput.value = currentFeed.url;
+        el.feedModal.classList.remove('hidden');
+        el.feedModal.classList.add('flex');
+      }
+
+      function closeFeedModal() {
+        el.feedModal.classList.add('hidden');
+        el.feedModal.classList.remove('flex');
+      }
+
+      /* =====================================================================
+         11. EVENT-LISTENER & START
+      ===================================================================== */
+      function bindEvents() {
+        el.themeToggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+
+        el.editModeToggleBtn.addEventListener('click', () => setEditMode(!isEditMode));
+        el.doneEditingBtn.addEventListener('click', () => setEditMode(false));
+
+        el.greetingInput.addEventListener('input', async (e) => {
+          greetingTextValue = e.target.value;
+          updateGreetingUI();
+          await dbSetSetting('greeting', greetingTextValue);
+        });
+
+        el.clearGreetingBtn.addEventListener('click', async () => {
+          greetingTextValue = '';
+          el.greetingInput.value = '';
+          updateGreetingUI();
+          await dbSetSetting('greeting', '');
+          showToast('Begrüßung ausgeblendet.', 'info');
+        });
+
+        el.hideEmptySlotsToggle.addEventListener('change', async (e) => {
+          hideEmptySlots = e.target.checked;
+          await dbSetSetting('hideEmptySlots', hideEmptySlots);
+          renderBookmarks();
+        });
+
+        el.addBookmarkBtn.addEventListener('click', () => openBookmarkModal(null));
+        el.closeBookmarkModalBtn.addEventListener('click', closeBookmarkModal);
+        el.cancelBookmarkModalBtn.addEventListener('click', closeBookmarkModal);
+        el.bookmarkForm.addEventListener('submit', handleBookmarkFormSubmit);
+
+        el.exportJsonBtn.addEventListener('click', handleExportJson);
+        el.importJsonBtn.addEventListener('click', () => el.importFileInput.click());
+        el.importFileInput.addEventListener('change', handleImportFileSelected);
+        el.importCancelBtn.addEventListener('click', () => {
+          pendingImportData = null;
+          el.importModal.classList.add('hidden');
+          el.importModal.classList.remove('flex');
+        });
+        el.importMergeBtn.addEventListener('click', () => finalizeImport('merge'));
+        el.importReplaceBtn.addEventListener('click', () => finalizeImport('replace'));
+
+        el.deleteAllBtn.addEventListener('click', handleDeleteAllBookmarks);
+
+        el.refreshFeedBtn.addEventListener('click', loadNewsFeed);
+        el.configureFeedBtn.addEventListener('click', openFeedModal);
+        el.closeFeedModalBtn.addEventListener('click', closeFeedModal);
+        el.cancelFeedModalBtn.addEventListener('click', closeFeedModal);
+
+        document.querySelectorAll('.feed-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.feedNameInput.value = btn.dataset.presetName;
+            el.feedUrlInput.value = btn.dataset.presetUrl;
+          });
+        });
+
+        el.feedForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          currentFeed = {
+            name: el.feedNameInput.value.trim(),
+            url: el.feedUrlInput.value.trim(),
+          };
+          await dbSetSetting('feed', currentFeed);
+          closeFeedModal();
+          showToast(`RSS-Feed auf „${currentFeed.name}“ geändert.`, 'success');
+          loadNewsFeed();
+        });
+
+        // Escape schließt geöffnete Modals
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeBookmarkModal();
+            closeFeedModal();
+            el.importModal.classList.add('hidden');
+            el.importModal.classList.remove('flex');
+          }
+        });
+      }
+
+      async function init() {
+        updateClock();
+        setInterval(updateClock, 15000);
+        renderColorPicker();
+        bindEvents();
+
+        try {
+          db = await openDatabase();
+
+          // Theme laden
+          const savedTheme = await dbGetSetting('theme', 'dark');
+          await applyTheme(savedTheme);
+
+          // Begrüßung & Option für leere Slots laden
+          greetingTextValue = await dbGetSetting('greeting', '');
+          el.greetingInput.value = greetingTextValue;
+          updateGreetingUI();
+
+          hideEmptySlots = Boolean(await dbGetSetting('hideEmptySlots', false));
+          el.hideEmptySlotsToggle.checked = hideEmptySlots;
+
+          // Feed laden
+          const savedFeed = await dbGetSetting('feed', DEFAULT_FEED);
+          if (savedFeed && savedFeed.url) {
+            currentFeed = savedFeed;
+          }
+
+          // Lesezeichen laden (beim ersten Start 24 Beispiele anlegen)
+          bookmarks = await dbGetAllBookmarks();
+          if (bookmarks.length === 0) {
+            const initialized = await dbGetSetting('initialized', false);
+            if (!initialized) {
+              bookmarks = DEFAULT_BOOKMARKS.map((bm, idx) => ({
+                id: generateId(),
+                title: bm.title,
+                url: bm.url,
+                iconUrl: '',
+                color: bm.color,
+                order: idx,
+              }));
+              await dbReplaceAllBookmarks(bookmarks);
+              await dbSetSetting('initialized', true);
+            }
+          }
+
+          renderBookmarks();
+          loadNewsFeed();
+        } catch (err) {
+          console.error('Fehler beim Initialisieren von IndexedDB:', err);
+          showToast('IndexedDB konnte nicht geöffnet werden.', 'error');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
