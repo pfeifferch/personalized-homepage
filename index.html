@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="alternate icon" type="image/svg+xml" href="./favicon.svg" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Startseite – Lesezeichen & Nachrichten</title>
+  <title>Startseite – Lesezeichen &amp; Nachrichten</title>
+  <!-- Individuelles SVG-Favicon als Data-URI (4x6-Raster-Look mit News-Feed-Akzent) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23162238'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='116' height='116' rx='26' fill='url(%23bg)' stroke='%2327364f' stroke-width='2'/%3E%3Cg fill='%2364748b' opacity='0.85'%3E%3Crect x='20' y='20' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='43' y='20' width='18' height='10' rx='3'/%3E%3Crect x='66' y='20' width='18' height='10' rx='3'/%3E%3Crect x='89' y='20' width='19' height='10' rx='3'/%3E%3Crect x='20' y='34' width='18' height='10' rx='3'/%3E%3Crect x='43' y='34' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='66' y='34' width='18' height='10' rx='3'/%3E%3Crect x='89' y='34' width='19' height='10' rx='3'/%3E%3Crect x='20' y='48' width='18' height='10' rx='3'/%3E%3Crect x='43' y='48' width='18' height='10' rx='3'/%3E%3Crect x='66' y='48' width='18' height='10' rx='3'/%3E%3Crect x='89' y='48' width='19' height='10' rx='3'/%3E%3C/g%3E%3Cline x1='20' y1='68' x2='108' y2='68' stroke='%23334155' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='20' y='78' width='62' height='7' rx='3.5' fill='%23e2e8f0' opacity='0.9'/%3E%3Crect x='20' y='91' width='44' height='6' rx='3' fill='%2364748b' opacity='0.7'/%3E%3Crect x='20' y='103' width='54' height='6' rx='3' fill='%23475569' opacity='0.7'/%3E%3Cg transform='translate(88,82)'%3E%3Ccircle cx='14' cy='14' r='14' fill='url(%23ac)'/%3E%3Ccircle cx='9.5' cy='18.5' r='2.2' fill='%230b1220'/%3E%3Cpath d='M9.5 13.5 A5 5 0 0 1 14.5 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9.5 9 A9.5 9.5 0 0 1 19 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -19,11 +20,12 @@
           },
           colors: {
             navy: {
-              950: '#0b1120',
+              950: '#0b1220',
               900: '#0f172a',
               800: '#1e293b',
               700: '#334155',
-            }
+            },
+            skyaccent: '#38bdf8',
           }
         }
       }
@@ -33,6 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     /* Dezente Scrollbar */
     ::-webkit-scrollbar {
@@ -50,7 +53,7 @@
       background: rgba(148, 163, 184, 0.45);
     }
 
-    /* Responsives 4-Spalten-Raster (2 Spalten auf schmalen Mobilgeräten) */
+    /* Responsives 4-Spalten-Raster (mitwachsend per grid-auto-flow: row) */
     .bookmarks-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -76,9 +79,15 @@
       transform: scale(0.96);
     }
     .bookmark-card.drag-over {
-      outline: 2px dashed #3b82f6;
+      outline: 2px dashed #38bdf8;
       outline-offset: 2px;
-      background-color: rgba(59, 130, 246, 0.12);
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Validierungszustand für ungültige HEX-Eingabe */
+    .is-invalid {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
     }
 
     /* Weiches Einblenden */
@@ -97,15 +106,28 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#0f172a] text-slate-100 transition-colors duration-200 selection:bg-blue-500/30">
+<body class="min-h-screen bg-[#0f172a] text-slate-100 transition-colors duration-200 selection:bg-sky-400/25">
 
   <!-- Dezente Kopfzeile -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f172a]/80 border-b border-slate-800/60" id="topHeader">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f172a]/85 border-b border-slate-800/70" id="topHeader">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <!-- Uhrzeit & Datum links -->
-      <div class="flex items-baseline gap-3 select-none">
-        <span id="clockTime" class="text-sm font-semibold tracking-tight text-slate-100 tabular-nums">--:--</span>
-        <span id="clockDate" class="text-xs text-slate-400 hidden sm:inline">--</span>
+      <!-- Uhrzeit, Datum & kleines Logo links -->
+      <div class="flex items-center gap-2.5 select-none">
+        <svg class="w-5 h-5 shrink-0 rounded-md" viewBox="0 0 128 128" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="26" fill="#1e293b" stroke="#334155" stroke-width="4" />
+          <rect x="24" y="26" width="22" height="14" rx="4" fill="#38bdf8" />
+          <rect x="53" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="82" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="24" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="53" y="48" width="22" height="14" rx="4" fill="#38bdf8" />
+          <rect x="82" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="24" y="78" width="80" height="8" rx="4" fill="#e2e8f0" opacity="0.85" />
+          <rect x="24" y="94" width="52" height="8" rx="4" fill="#64748b" opacity="0.7" />
+        </svg>
+        <div class="flex items-baseline gap-3">
+          <span id="clockTime" class="text-sm font-semibold tracking-tight text-slate-100 tabular-nums">--:--</span>
+          <span id="clockDate" class="text-xs text-slate-400 hidden sm:inline">--</span>
+        </div>
       </div>
 
       <!-- Rechte Ecke: Bearbeiten / Einstellungen Toggle (Zahnrad) -->
@@ -115,7 +137,7 @@
           type="button"
           title="Bearbeiten-Modus umschalten"
           aria-label="Bearbeiten-Modus umschalten"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400/50 cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"></circle>
@@ -127,7 +149,7 @@
   </header>
 
   <!-- Hauptinhalt -->
-  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-20 space-y-6 transition-all duration-200">
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-20 space-y-6 transition-all duration-200">
 
     <!-- Anpassbare Begrüßung (wird komplett ausgeblendet, wenn leer) -->
     <section id="greetingSection" class="hidden pt-4 pb-2 text-center select-none animate-fade-in-up">
@@ -143,18 +165,18 @@
       <!-- Obere Zeile: Status & Hauptaktionen -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+          <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
           <span class="text-sm font-semibold text-slate-100">Bearbeiten-Modus aktiv</span>
-          <span id="slotStatsBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-900/70 border border-slate-700 text-slate-300">0 / 24 belegt</span>
+          <span id="slotStatsBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#0f172a]/80 border border-slate-700 text-slate-300">0 / 24 belegt</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button
             id="addBookmarkBtn"
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm transition-colors cursor-pointer"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path d="M12 5v14M5 12h14"></path>
             </svg>
             + Neues Lesezeichen
@@ -195,7 +217,7 @@
             id="greetingInput"
             type="text"
             placeholder="z. B. Willkommen zurück (leer = ausblenden)"
-            class="w-full px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            class="w-full px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
           <button
             id="clearGreetingBtn"
@@ -215,7 +237,7 @@
             <input
               id="hideEmptySlotsToggle"
               type="checkbox"
-              class="w-4 h-4 rounded border-slate-600 text-blue-600 focus:ring-blue-500/50 bg-[#0f172a]"
+              class="w-4 h-4 rounded border-slate-600 text-sky-400 focus:ring-sky-400/50 bg-[#0f172a]"
             />
             <span class="text-xs sm:text-sm font-medium text-slate-200">Leere Lesezeichen-Felder ausblenden</span>
           </label>
@@ -295,7 +317,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
               <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"></path>
             </svg>
@@ -332,14 +354,14 @@
 
       <!-- Transparenter Hinweis zu Chrome Discover / CORS -->
       <div class="rounded-xl bg-[#1e293b]/70 border border-slate-800 px-4 py-3 flex items-start gap-3">
-        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#38bdf8] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
         <p class="text-xs leading-relaxed text-slate-400">
-          <strong class="font-medium text-slate-300">Hinweis zu Chrome Discover &amp; CORS:</strong>
-          Aus Sicherheitsgründen (Same-Origin-Policy / Browser-Sandbox) erlaubt Chrome normalen Webseiten keinen direkten Zugriff auf den internen „Chrome Discover“-Feed. Stattdessen nutzt diese Seite einen anpassbaren RSS-Reader über einen öffentlichen RSS-to-JSON-Dienst.
+          <strong class="font-medium text-slate-300">Hinweis zu Chrome Discover &amp; GitHub Pages:</strong>
+          Da statische Seiten keinen eigenen Server-Proxy mitbringen und Chrome den internen Discover-Feed blockiert, nutzt der Reader eine Multi-Proxy-Fallback-Kette (rss2json → allorigins XML + DOMParser). Manche Feeds (z. B. behördliche Server) können Proxys dennoch ablehnen.
         </p>
       </div>
 
@@ -351,7 +373,7 @@
   </main>
 
   <!-- MODAL: Lesezeichen anlegen / bearbeiten -->
-  <div id="bookmarkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+  <div id="bookmarkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
       <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between">
         <h3 id="bookmarkModalTitle" class="text-base font-semibold text-slate-100">Neues Lesezeichen</h3>
@@ -373,7 +395,7 @@
             type="text"
             required
             placeholder="z. B. YouTube"
-            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
         </div>
 
@@ -384,7 +406,7 @@
             type="text"
             required
             placeholder="https://www.youtube.com"
-            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
           <p class="mt-1 text-[11px] text-slate-400">https:// wird automatisch ergänzt, falls es fehlt.</p>
         </div>
@@ -397,24 +419,52 @@
               type="number"
               min="1"
               required
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
             />
           </div>
           <div>
             <label for="bookmarkIconInput" class="block text-xs font-medium text-slate-300 mb-1.5">Eigene Icon-URL (optional)</label>
             <input
               id="bookmarkIconInput"
-              type="url"
-              placeholder="Automatisch"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              type="text"
+              placeholder="Automatisch (HTTPS)"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
             />
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Akzentfarbe für Fallback-Icon</label>
+        <!-- Fallback-Icon: Vorschau + Color-Picker + direkte HEX-Eingabe + 10 Swatches -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="bm-fallback-hex-input" class="block text-xs font-medium text-slate-300">Fallback-Icon Farbe</label>
+            <div class="flex items-center gap-2">
+              <span
+                id="fallbackPreviewBadge"
+                class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs font-bold border border-slate-600/60 select-none shrink-0"
+                style="background-color: #38bdf8; color: #0b1220;"
+              >A</span>
+              <input
+                id="bm-fallback-color"
+                type="color"
+                value="#38bdf8"
+                aria-label="Fallback-Farbe wählen"
+                class="w-9 h-7 rounded-lg bg-[#0f172a] border border-slate-700 cursor-pointer p-0.5 shrink-0"
+              />
+              <input
+                id="bm-fallback-hex-input"
+                type="text"
+                placeholder="#38BDF8"
+                maxlength="7"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Hex-Farbcode eingeben"
+                class="w-24 px-2 py-1 rounded-lg text-xs font-mono uppercase bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition-colors"
+              />
+            </div>
+          </div>
+
           <div id="colorPickerRow" class="flex flex-wrap gap-2"></div>
-          <input type="hidden" id="bookmarkColorInput" value="#3b82f6" />
+          <input type="hidden" id="bookmarkColorInput" value="#38bdf8" />
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
@@ -427,7 +477,7 @@
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm transition-colors cursor-pointer"
           >
             Speichern
           </button>
@@ -437,7 +487,7 @@
   </div>
 
   <!-- MODAL: RSS-Feed anpassen -->
-  <div id="feedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+  <div id="feedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
       <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between">
         <h3 class="text-base font-semibold text-slate-100">RSS-Feed anpassen</h3>
@@ -462,6 +512,9 @@
             <button type="button" data-preset-name="Golem.de" data-preset-url="https://rss.golem.de/rss.php?feed=RSS2.0" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
               Golem.de
             </button>
+            <button type="button" data-preset-name="Deutschlandfunk" data-preset-url="https://www.deutschlandfunk.de/nachrichten-100.rss" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+              Deutschlandfunk
+            </button>
           </div>
         </div>
 
@@ -473,7 +526,7 @@
               type="text"
               required
               placeholder="z. B. Tagesschau"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
             />
           </div>
 
@@ -484,7 +537,7 @@
               type="url"
               required
               placeholder="https://..."
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
             />
           </div>
 
@@ -492,7 +545,7 @@
             <button id="cancelFeedModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 cursor-pointer">
               Abbrechen
             </button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer">
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm cursor-pointer">
               Speichern &amp; laden
             </button>
           </div>
@@ -502,7 +555,7 @@
   </div>
 
   <!-- MODAL: Import-Optionen (Ersetzen oder Zusammenführen) -->
-  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
       <div class="px-5 py-4 border-b border-slate-700/80">
         <h3 class="text-base font-semibold text-slate-100">Lesezeichen importieren</h3>
@@ -518,7 +571,7 @@
           <button id="importMergeBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 cursor-pointer">
             Zusammenführen
           </button>
-          <button id="importReplaceBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm cursor-pointer">
+          <button id="importReplaceBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm cursor-pointer">
             Alle ersetzen
           </button>
         </div>
@@ -527,13 +580,13 @@
   </div>
 
   <!-- MODAL: Benutzerdefinierte Bestätigung (statt alert/confirm) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
       <div class="p-5 space-y-2.5">
         <h3 id="confirmModalTitle" class="text-base font-semibold text-slate-100">Bestätigen</h3>
         <p id="confirmModalMessage" class="text-sm text-slate-300 leading-relaxed"></p>
       </div>
-      <div class="px-5 py-3.5 bg-[#0f172a]/60 border-t border-slate-700/80 flex items-center justify-end gap-2">
+      <div class="px-5 py-3.5 bg-[#0f172a]/70 border-t border-slate-700/80 flex items-center justify-end gap-2">
         <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 cursor-pointer">
           Abbrechen
         </button>
@@ -559,8 +612,11 @@
       const STORE_BOOKMARKS = 'bookmarks';
       const STORE_SETTINGS = 'settings';
       const DEFAULT_SLOT_COUNT = 24; // Standard: 4 Spalten x 6 Reihen
+      const DEFAULT_FALLBACK_COLOR = '#38bdf8';
 
+      // 10 Schnellauswahl-Farben (zusätzlich zu Color-Picker & HEX-Textfeld)
       const ACCENT_COLORS = [
+        '#38bdf8', // Sky
         '#3b82f6', // Blau
         '#6366f1', // Indigo
         '#8b5cf6', // Violett
@@ -569,7 +625,6 @@
         '#f97316', // Orange
         '#eab308', // Gelb
         '#10b981', // Smaragd
-        '#06b6d4', // Cyan
         '#64748b', // Slate
       ];
 
@@ -580,7 +635,7 @@
         { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
         { title: 'Google Drive', url: 'https://drive.google.com', color: '#10b981' },
         { title: 'Google Maps', url: 'https://maps.google.de', color: '#22c55e' },
-        { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#0ea5e9' },
+        { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#38bdf8' },
         { title: 'Heise Online', url: 'https://www.heise.de', color: '#f97316' },
         { title: 'Golem.de', url: 'https://www.golem.de', color: '#06b6d4' },
         { title: 'Wikipedia', url: 'https://de.wikipedia.org', color: '#64748b' },
@@ -598,7 +653,7 @@
         { title: 'Netflix', url: 'https://www.netflix.com', color: '#dc2626' },
         { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
         { title: 'DeepL', url: 'https://www.deepl.com/de/translator', color: '#0284c7' },
-        { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#0ea5e9' },
+        { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#38bdf8' },
       ];
 
       const DEFAULT_FEED = {
@@ -611,7 +666,7 @@
           title: 'RSS-Feed konnte aktuell nicht live abgerufen werden',
           link: DEFAULT_FEED.url,
           pubDate: new Date().toISOString(),
-          description: 'Bitte prüfe deine Internetverbindung oder CORS/Proxy-Beschränkungen. Du kannst oben oder im Bearbeiten-Modus jederzeit einen anderen Feed wählen.',
+          description: 'Auf GitHub Pages blockieren manche Quellen öffentliche Proxys oder CORS. Teste eine andere Quelle oder aktualisiere später erneut.',
           source: 'Hinweis',
         },
         {
@@ -678,6 +733,9 @@
         bookmarkUrlInput: document.getElementById('bookmarkUrlInput'),
         bookmarkSlotInput: document.getElementById('bookmarkSlotInput'),
         bookmarkIconInput: document.getElementById('bookmarkIconInput'),
+        bookmarkColorPicker: document.getElementById('bm-fallback-color'),
+        bookmarkHexInput: document.getElementById('bm-fallback-hex-input'),
+        fallbackPreviewBadge: document.getElementById('fallbackPreviewBadge'),
         bookmarkColorInput: document.getElementById('bookmarkColorInput'),
         colorPickerRow: document.getElementById('colorPickerRow'),
         closeBookmarkModalBtn: document.getElementById('closeBookmarkModalBtn'),
@@ -790,7 +848,7 @@
       }
 
       /* =====================================================================
-         4. HILFSFUNKTIONEN
+         4. HILFSFUNKTIONEN, HEX-NORMALISIERUNG, KONTRAST & FAVICON-RESOLVER
       ===================================================================== */
       function generateId() {
         if (window.crypto && typeof crypto.randomUUID === 'function') {
@@ -806,6 +864,55 @@
         return 'https://' + trimmed;
       }
 
+      /**
+       * Normalisiert eine Hex-Eingabe (mit oder ohne #, 3- oder 6-stellig)
+       * zu einem gültigen 7-stelligen String (#RRGGBB) oder gibt null zurück.
+       */
+      function parseHexColor(raw) {
+        const cleaned = (raw || '').trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+          return (
+            '#' +
+            cleaned
+              .split('')
+              .map((ch) => ch + ch)
+              .join('')
+              .toUpperCase()
+          );
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+          return '#' + cleaned.toUpperCase();
+        }
+        return null;
+      }
+
+      function sanitizeHexColor(raw, fallback = DEFAULT_FALLBACK_COLOR) {
+        const parsed = parseHexColor(raw);
+        return (parsed || fallback).toLowerCase();
+      }
+
+      /**
+       * Berechnet anhand der relativen Luminanz (WCAG-nah) automatisch
+       * dunkle (#0b1220) oder helle (#f8fafc) Schrift für Fallback-Badges.
+       */
+      function getContrastTextColor(hexColor, darkColor = '#0b1220', lightColor = '#f8fafc') {
+        const parsed = parseHexColor(hexColor);
+        if (!parsed) return lightColor;
+        const hex = parsed.slice(1);
+
+        const toLinear = (channel) => {
+          const srgb = parseInt(channel, 16) / 255;
+          return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        };
+
+        const r = toLinear(hex.slice(0, 2));
+        const g = toLinear(hex.slice(2, 4));
+        const b = toLinear(hex.slice(4, 6));
+
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return luminance > 0.35 ? darkColor : lightColor;
+      }
+
       function extractDomain(url) {
         try {
           return new URL(url).hostname.replace(/^www\./, '');
@@ -814,16 +921,30 @@
         }
       }
 
-      function getGoogleFaviconUrl(bookmark) {
-        if (bookmark.iconUrl && bookmark.iconUrl.trim()) {
-          return bookmark.iconUrl.trim();
-        }
-        return `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(bookmark.url)}`;
-      }
-
-      function getDuckDuckGoFaviconUrl(bookmark) {
+      /**
+       * Verhindert Mixed-Content-Fehler auf HTTPS-Seiten:
+       * - Eigene Icon-URLs werden auf https:// hochgestuft (falls http://).
+       * - Liefert eine geordnete Fallback-Kette aus HTTPS-Quellen.
+       */
+      function getFaviconCandidates(bookmark) {
+        const candidates = [];
         const domain = extractDomain(bookmark.url);
-        return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+
+        if (bookmark.iconUrl && bookmark.iconUrl.trim()) {
+          const custom = bookmark.iconUrl.trim();
+          if (/^https:\/\//i.test(custom) || /^data:image\//i.test(custom)) {
+            candidates.push(custom);
+          } else if (/^http:\/\//i.test(custom)) {
+            candidates.push(custom.replace(/^http:\/\//i, 'https://'));
+          }
+        }
+
+        if (domain) {
+          candidates.push(`https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`);
+          candidates.push(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`);
+        }
+
+        return [...new Set(candidates)];
       }
 
       function getBookmarkSlot(bm, fallbackIndex = 0) {
@@ -838,7 +959,12 @@
           let s = getBookmarkSlot(bm, idx);
           while (used.has(s)) s += 1;
           used.add(s);
-          return { ...bm, slot: s, order: s };
+          return {
+            ...bm,
+            color: sanitizeHexColor(bm.color || bm.fallbackColor, DEFAULT_FALLBACK_COLOR),
+            slot: s,
+            order: s,
+          };
         });
       }
 
@@ -955,7 +1081,6 @@
       function renderBookmarks() {
         el.bookmarksGrid.innerHTML = '';
 
-        // Sicherheitsnetz: slotCount deckt immer mindestens 24 Slots & alle belegten Indizes ab
         const maxOccupiedSlot = bookmarks.reduce((max, bm) => Math.max(max, bm.slot ?? -1), -1);
         if (maxOccupiedSlot + 1 > slotCount) {
           slotCount = maxOccupiedSlot + 1;
@@ -971,7 +1096,6 @@
           const bm = slotMap.get(slotIndex);
 
           if (!bm) {
-            // Leeren Slot im normalen Ansichtsmodus ausblenden, falls Option aktiv ist
             if (!isEditMode && hideEmptySlots) {
               continue;
             }
@@ -980,7 +1104,7 @@
             emptyCard.dataset.slot = String(slotIndex);
 
             if (isEditMode) {
-              emptyCard.className = 'bookmark-card rounded-2xl border border-dashed border-slate-600/80 hover:border-blue-500 bg-slate-900/30 hover:bg-blue-500/10 p-4 flex items-center justify-center gap-2 text-xs font-medium text-slate-400 hover:text-blue-400 transition-colors min-h-[76px] cursor-pointer';
+              emptyCard.className = 'bookmark-card rounded-2xl border border-dashed border-slate-600/80 hover:border-[#38bdf8] bg-slate-900/30 hover:bg-sky-400/10 p-4 flex items-center justify-center gap-2 text-xs font-medium text-slate-400 hover:text-[#38bdf8] transition-colors min-h-[76px] cursor-pointer';
               emptyCard.innerHTML = `
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M12 5v14M5 12h14"></path>
@@ -1000,9 +1124,8 @@
             continue;
           }
 
-          // Belegte Kachel
           const card = document.createElement('div');
-          card.className = 'bookmark-card group relative rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-blue-500/70 shadow-sm hover:shadow-md transition-all duration-150 overflow-hidden min-h-[76px]';
+          card.className = 'bookmark-card group relative rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 overflow-hidden min-h-[76px]';
           card.dataset.slot = String(slotIndex);
           card.dataset.id = bm.id;
 
@@ -1017,11 +1140,13 @@
 
           const domain = extractDomain(bm.url);
           const initial = (bm.title || domain || '?').trim().charAt(0).toUpperCase();
-          const fallbackColor = bm.color || '#3b82f6';
+          const fallbackColor = sanitizeHexColor(bm.color || bm.fallbackColor, DEFAULT_FALLBACK_COLOR);
+          const contrastText = getContrastTextColor(fallbackColor);
 
           const linkEl = document.createElement('a');
           linkEl.href = bm.url;
-          linkEl.className = 'flex items-center gap-3.5 p-3.5 sm:p-4 h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500/50 rounded-2xl';
+          linkEl.target = '_self'; // Öffnet immer im selben Tab/Browser
+          linkEl.className = 'flex items-center gap-3.5 p-3.5 sm:p-4 h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400/50 rounded-2xl';
           if (isEditMode) {
             linkEl.addEventListener('click', (e) => {
               e.preventDefault();
@@ -1029,37 +1154,41 @@
             });
           }
 
-          // Favicon mit doppeltem Fallback (Google -> DuckDuckGo -> Buchstabe)
           const iconWrap = document.createElement('div');
           iconWrap.className = 'relative shrink-0 w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden bg-[#0f172a] border border-slate-700/60';
 
           const fallbackDiv = document.createElement('div');
-          fallbackDiv.className = 'w-full h-full flex items-center justify-center text-white font-bold text-base select-none';
+          fallbackDiv.className = 'w-full h-full flex items-center justify-center font-bold text-base select-none';
           fallbackDiv.style.backgroundColor = fallbackColor;
+          fallbackDiv.style.color = contrastText;
           fallbackDiv.textContent = initial;
 
-          const img = document.createElement('img');
-          img.src = getGoogleFaviconUrl(bm);
-          img.alt = bm.title;
-          img.loading = 'lazy';
-          img.className = 'w-6 h-6 object-contain';
-          let triedDuck = false;
-          img.onerror = () => {
-            if (!triedDuck && !bm.iconUrl) {
-              triedDuck = true;
-              img.src = getDuckDuckGoFaviconUrl(bm);
-            } else {
-              img.remove();
-              iconWrap.appendChild(fallbackDiv);
-            }
-          };
-
-          iconWrap.appendChild(img);
+          const candidates = getFaviconCandidates(bm);
+          if (candidates.length > 0) {
+            const img = document.createElement('img');
+            let candidateIndex = 0;
+            img.src = candidates[0];
+            img.alt = bm.title;
+            img.loading = 'lazy';
+            img.className = 'w-6 h-6 object-contain';
+            img.onerror = () => {
+              candidateIndex += 1;
+              if (candidateIndex < candidates.length) {
+                img.src = candidates[candidateIndex];
+              } else {
+                img.remove();
+                iconWrap.appendChild(fallbackDiv);
+              }
+            };
+            iconWrap.appendChild(img);
+          } else {
+            iconWrap.appendChild(fallbackDiv);
+          }
 
           const textWrap = document.createElement('div');
           textWrap.className = 'min-w-0 flex-1';
           textWrap.innerHTML = `
-            <div class="text-sm font-semibold text-slate-100 truncate group-hover:text-blue-400 transition-colors">
+            <div class="text-sm font-semibold text-slate-100 truncate group-hover:text-[#38bdf8] transition-colors">
               ${escapeHtml(bm.title)}
             </div>
             <div class="text-[11px] text-slate-400 truncate mt-0.5">
@@ -1071,7 +1200,6 @@
           linkEl.appendChild(textWrap);
           card.appendChild(linkEl);
 
-          // Aktions-Overlay nur im Bearbeiten-Modus
           if (isEditMode) {
             const controls = document.createElement('div');
             controls.className = 'absolute top-1.5 right-1.5 flex items-center gap-0.5 bg-[#0f172a]/95 backdrop-blur-sm border border-slate-700 rounded-lg p-0.5 shadow-sm';
@@ -1101,7 +1229,7 @@
           btn.className = base + 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/15';
           btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>';
         } else if (type === 'edit') {
-          btn.className = base + 'text-slate-400 hover:text-blue-400 hover:bg-blue-500/15';
+          btn.className = base + 'text-slate-400 hover:text-[#38bdf8] hover:bg-sky-400/15';
           btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
         } else if (type === 'move-left') {
           btn.className = base + 'text-slate-400 hover:text-slate-100 hover:bg-slate-700';
@@ -1179,11 +1307,11 @@
         isEditMode = active;
         if (isEditMode) {
           el.editToolbar.classList.remove('hidden');
-          el.editModeToggleBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-500');
+          el.editModeToggleBtn.classList.add('bg-sky-500', 'text-[#0b1220]', 'hover:bg-sky-400');
           el.editModeToggleBtn.classList.remove('text-slate-400');
         } else {
           el.editToolbar.classList.add('hidden');
-          el.editModeToggleBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-500');
+          el.editModeToggleBtn.classList.remove('bg-sky-500', 'text-[#0b1220]', 'hover:bg-sky-400');
           el.editModeToggleBtn.classList.add('text-slate-400');
         }
         renderBookmarks();
@@ -1215,24 +1343,42 @@
         ACCENT_COLORS.forEach((color) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'w-7 h-7 rounded-full border-2 border-transparent transition-transform hover:scale-110 focus:outline-none cursor-pointer';
+          btn.title = color;
+          btn.className = 'w-6 h-6 rounded-full border border-slate-600/60 transition-transform hover:scale-110 focus:outline-none cursor-pointer';
           btn.style.backgroundColor = color;
           btn.dataset.color = color;
           btn.addEventListener('click', () => {
-            el.bookmarkColorInput.value = color;
-            updateColorPickerSelection();
+            setFallbackColor(color);
           });
           el.colorPickerRow.appendChild(btn);
         });
       }
 
-      function updateColorPickerSelection() {
-        const selected = el.bookmarkColorInput.value;
+      /**
+       * Bidirektionale Synchronisierung von Color-Picker, HEX-Textfeld,
+       * Hidden-Input, Schnellauswahl-Swatches und Live-Vorschau.
+       */
+      function setFallbackColor(rawColor, { updateHexInput = true } = {}) {
+        const hexUpper = parseHexColor(rawColor) || DEFAULT_FALLBACK_COLOR.toUpperCase();
+        const hexLower = hexUpper.toLowerCase();
+        const title = (el.bookmarkTitleInput.value || 'A').trim().charAt(0).toUpperCase() || 'A';
+
+        el.bookmarkColorInput.value = hexLower;
+        el.bookmarkColorPicker.value = hexLower;
+        if (updateHexInput) {
+          el.bookmarkHexInput.value = hexUpper;
+        }
+        el.bookmarkHexInput.classList.remove('is-invalid');
+
+        el.fallbackPreviewBadge.style.backgroundColor = hexLower;
+        el.fallbackPreviewBadge.style.color = getContrastTextColor(hexLower);
+        el.fallbackPreviewBadge.textContent = title;
+
         el.colorPickerRow.querySelectorAll('button').forEach((btn) => {
-          if (btn.dataset.color === selected) {
-            btn.classList.add('ring-2', 'ring-offset-2', 'ring-blue-500', 'ring-offset-[#1e293b]', 'scale-110');
+          if (btn.dataset.color.toLowerCase() === hexLower) {
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#38bdf8]', 'ring-offset-[#1e293b]', 'scale-110');
           } else {
-            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-500', 'ring-offset-[#1e293b]', 'scale-110');
+            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#38bdf8]', 'ring-offset-[#1e293b]', 'scale-110');
           }
         });
       }
@@ -1245,7 +1391,7 @@
           el.bookmarkUrlInput.value = bookmark.url;
           el.bookmarkSlotInput.value = String((bookmark.slot ?? 0) + 1);
           el.bookmarkIconInput.value = bookmark.iconUrl || '';
-          el.bookmarkColorInput.value = bookmark.color || ACCENT_COLORS[0];
+          setFallbackColor(bookmark.color || bookmark.fallbackColor || DEFAULT_FALLBACK_COLOR);
         } else {
           const targetSlot = suggestedSlot !== null ? suggestedSlot : findFirstFreeSlot();
           el.bookmarkModalTitle.textContent = 'Neues Lesezeichen';
@@ -1254,9 +1400,8 @@
           el.bookmarkUrlInput.value = '';
           el.bookmarkSlotInput.value = String(targetSlot + 1);
           el.bookmarkIconInput.value = '';
-          el.bookmarkColorInput.value = ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)];
+          setFallbackColor(ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)]);
         }
-        updateColorPickerSelection();
         el.bookmarkModal.classList.remove('hidden');
         el.bookmarkModal.classList.add('flex');
         setTimeout(() => el.bookmarkTitleInput.focus(), 50);
@@ -1274,7 +1419,7 @@
         const url = normalizeUrl(el.bookmarkUrlInput.value);
         const desiredSlot = Math.max(0, (parseInt(el.bookmarkSlotInput.value, 10) || 1) - 1);
         const iconUrl = el.bookmarkIconInput.value.trim();
-        const color = el.bookmarkColorInput.value || '#3b82f6';
+        const color = sanitizeHexColor(el.bookmarkColorInput.value, DEFAULT_FALLBACK_COLOR);
 
         if (!title || !url) {
           showToast('Bitte Titel und URL eingeben.', 'error');
@@ -1351,7 +1496,7 @@
       }
 
       /* =====================================================================
-         9. JSON IMPORT & EXPORT (inkl. slotCount, greeting, hideEmpty, rssUrl)
+         9. JSON IMPORT & EXPORT (abwärtskompatibel)
       ===================================================================== */
       function handleExportJson() {
         const payload = {
@@ -1367,7 +1512,7 @@
             title,
             url,
             iconUrl: iconUrl || '',
-            color: color || '#3b82f6',
+            color: sanitizeHexColor(color, DEFAULT_FALLBACK_COLOR),
             slot: typeof slot === 'number' ? slot : (order ?? 0),
             order: typeof slot === 'number' ? slot : (order ?? 0),
           })),
@@ -1403,7 +1548,7 @@
                 title: String(item.title).trim(),
                 url: normalizeUrl(String(item.url)),
                 iconUrl: item.iconUrl ? String(item.iconUrl).trim() : '',
-                color: item.color || ACCENT_COLORS[idx % ACCENT_COLORS.length],
+                color: sanitizeHexColor(item.color || item.fallbackColor, ACCENT_COLORS[idx % ACCENT_COLORS.length]),
                 slot: typeof item.slot === 'number' ? item.slot : (typeof item.order === 'number' ? item.order : idx),
                 order: typeof item.slot === 'number' ? item.slot : (typeof item.order === 'number' ? item.order : idx),
               }));
@@ -1492,7 +1637,7 @@
       }
 
       /* =====================================================================
-         10. NEWSFEED (RSS-to-JSON mit Fallback)
+         10. NEWSFEED (Multi-Proxy-Fallback: rss2json -> XML-Proxy + DOMParser)
       ===================================================================== */
       function renderNewsSkeleton() {
         el.newsGrid.innerHTML = Array.from({ length: 6 })
@@ -1513,11 +1658,8 @@
         items.slice(0, 9).forEach((item) => {
           const card = document.createElement('a');
           card.href = item.link || '#';
-          if (item.link && item.link.startsWith('http')) {
-            card.target = '_self';
-            card.rel = 'noopener noreferrer';
-          }
-          card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-blue-500/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
+          card.target = '_self'; // Öffnet immer im selben Tab/Browser
+          card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
 
           const cleanDesc = stripHtml(item.description || '').slice(0, 140);
           const dateLabel = formatRelativeDate(item.pubDate);
@@ -1525,15 +1667,15 @@
           card.innerHTML = `
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span class="font-medium text-blue-400 truncate">${escapeHtml(item.source || currentFeed.name)}</span>
+                <span class="font-medium text-[#38bdf8] truncate">${escapeHtml(item.source || currentFeed.name)}</span>
                 <span class="shrink-0">${escapeHtml(dateLabel)}</span>
               </div>
-              <h3 class="text-sm font-semibold text-slate-100 group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
+              <h3 class="text-sm font-semibold text-slate-100 group-hover:text-[#38bdf8] transition-colors leading-snug line-clamp-2">
                 ${escapeHtml(item.title)}
               </h3>
               ${cleanDesc ? `<p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(cleanDesc)}${cleanDesc.length >= 140 ? '…' : ''}</p>` : ''}
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-blue-400 transition-colors">
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-[#38bdf8] transition-colors">
               Weiterlesen →
             </div>
           `;
@@ -1541,33 +1683,94 @@
         });
       }
 
+      function parseFeedXml(xmlText, sourceName) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        if (doc.querySelector('parsererror')) {
+          throw new Error('XML-Parserfehler');
+        }
+
+        const rssItems = [...doc.querySelectorAll('item')];
+        if (rssItems.length > 0) {
+          return rssItems.map((node) => {
+            const linkEl = node.querySelector('link');
+            const link = (linkEl?.textContent || '').trim();
+            return {
+              title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
+              link,
+              pubDate: (node.querySelector('pubDate')?.textContent || '').trim(),
+              description: (node.querySelector('description')?.textContent || '').trim(),
+              source: sourceName,
+            };
+          });
+        }
+
+        const atomEntries = [...doc.querySelectorAll('entry')];
+        return atomEntries.map((node) => {
+          const linkNode = node.querySelector('link[href]') || node.querySelector('link');
+          const link = (linkNode?.getAttribute('href') || linkNode?.textContent || '').trim();
+          return {
+            title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
+            link,
+            pubDate: (node.querySelector('updated')?.textContent || node.querySelector('published')?.textContent || '').trim(),
+            description: (node.querySelector('summary')?.textContent || node.querySelector('content')?.textContent || '').trim(),
+            source: sourceName,
+          };
+        });
+      }
+
+      async function fetchViaRss2Json(feedUrl, sourceName) {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error('rss2json HTTP ' + res.status);
+        const data = await res.json();
+        if (data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error('rss2json leer');
+        }
+        return data.items.map((item) => ({
+          title: item.title,
+          link: item.link,
+          pubDate: item.pubDate,
+          description: item.description,
+          source: sourceName,
+        }));
+      }
+
+      async function fetchViaXmlProxy(proxyBuilder, feedUrl, sourceName) {
+        const res = await fetch(proxyBuilder(feedUrl));
+        if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
+        const xmlText = await res.text();
+        const items = parseFeedXml(xmlText, sourceName);
+        if (!items.length) throw new Error('Keine Einträge im XML');
+        return items;
+      }
+
       async function loadNewsFeed() {
         el.activeFeedLabel.textContent = `Quelle: ${currentFeed.name} (${extractDomain(currentFeed.url)})`;
         el.refreshFeedIcon.classList.add('animate-spin');
         renderNewsSkeleton();
 
-        try {
-          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(currentFeed.url)}`;
-          const res = await fetch(apiUrl);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
-            throw new Error('Keine Einträge');
+        const resolvers = [
+          () => fetchViaRss2Json(currentFeed.url, currentFeed.name),
+          () => fetchViaXmlProxy((u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, currentFeed.url, currentFeed.name),
+          () => fetchViaXmlProxy((u) => `https://corsproxy.io/?${encodeURIComponent(u)}`, currentFeed.url, currentFeed.name),
+        ];
+
+        for (const resolveFeed of resolvers) {
+          try {
+            const items = await resolveFeed();
+            if (Array.isArray(items) && items.length > 0) {
+              renderNewsCards(items);
+              el.refreshFeedIcon.classList.remove('animate-spin');
+              return;
+            }
+          } catch {
+            // Nächsten Proxy in der Fallback-Kette versuchen
           }
-          renderNewsCards(
-            data.items.map((item) => ({
-              title: item.title,
-              link: item.link,
-              pubDate: item.pubDate,
-              description: item.description,
-              source: currentFeed.name,
-            }))
-          );
-        } catch {
-          renderNewsCards(FALLBACK_NEWS);
-        } finally {
-          el.refreshFeedIcon.classList.remove('animate-spin');
         }
+
+        renderNewsCards(FALLBACK_NEWS);
+        el.refreshFeedIcon.classList.remove('animate-spin');
       }
 
       function openFeedModal() {
@@ -1607,6 +1810,36 @@
           hideEmptySlots = e.target.checked;
           await dbSetSetting('hideEmptySlots', hideEmptySlots);
           renderBookmarks();
+        });
+
+        // Color-Picker -> HEX-Textfeld & Vorschau
+        el.bookmarkColorPicker.addEventListener('input', (e) => {
+          setFallbackColor(e.target.value, { updateHexInput: true });
+        });
+
+        // HEX-Textfeld -> Color-Picker & Vorschau (mit Validierung)
+        el.bookmarkHexInput.addEventListener('input', (e) => {
+          const parsed = parseHexColor(e.target.value);
+          if (parsed) {
+            setFallbackColor(parsed, { updateHexInput: false });
+          } else {
+            el.bookmarkHexInput.classList.add('is-invalid');
+          }
+        });
+
+        // Beim Verlassen des Textfelds automatisch auf #RRGGBB formatieren oder zurücksetzen
+        el.bookmarkHexInput.addEventListener('blur', (e) => {
+          const parsed = parseHexColor(e.target.value);
+          if (parsed) {
+            setFallbackColor(parsed, { updateHexInput: true });
+          } else {
+            setFallbackColor(el.bookmarkColorInput.value, { updateHexInput: true });
+          }
+        });
+
+        el.bookmarkTitleInput.addEventListener('input', () => {
+          const title = (el.bookmarkTitleInput.value || 'A').trim().charAt(0).toUpperCase() || 'A';
+          el.fallbackPreviewBadge.textContent = title;
         });
 
         el.addBookmarkBtn.addEventListener('click', () => openBookmarkModal(null));
@@ -1680,22 +1913,18 @@
         try {
           db = await openDatabase();
 
-          // Begrüßung laden
           greetingTextValue = await dbGetSetting('greeting', '');
           el.greetingInput.value = greetingTextValue;
           updateGreetingUI();
 
-          // Option für leere Slots laden
           hideEmptySlots = Boolean(await dbGetSetting('hideEmptySlots', false));
           el.hideEmptySlotsToggle.checked = hideEmptySlots;
 
-          // Feed laden
           const savedFeed = await dbGetSetting('feed', DEFAULT_FEED);
           if (savedFeed && savedFeed.url) {
             currentFeed = savedFeed;
           }
 
-          // Lesezeichen laden (beim ersten Start 24 Beispiele anlegen)
           let loadedBookmarks = await dbGetAllBookmarks();
           if (loadedBookmarks.length === 0) {
             const initialized = await dbGetSetting('initialized', false);
@@ -1716,7 +1945,6 @@
 
           bookmarks = normalizeBookmarkSlots(loadedBookmarks);
 
-          // slotCount sicher aus IndexedDB ableiten (nie kleiner als 24 oder belegte Slots)
           const savedSlotCount = Number(await dbGetSetting('slotCount', DEFAULT_SLOT_COUNT));
           const maxOccupiedIndex = bookmarks.reduce((max, bm) => Math.max(max, bm.slot ?? -1), -1);
           slotCount = Math.max(DEFAULT_SLOT_COUNT, savedSlotCount, maxOccupiedIndex + 1);
