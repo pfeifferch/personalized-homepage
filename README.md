@@ -33,8 +33,9 @@ Alle Lesezeichen und Einstellungen werden **ausschließlich lokal im Browser in 
 1. Lade die Datei `index.html` herunter.
 2. Öffne sie direkt im Browser (oder lege sie auf einem lokalen/eigenen Webserver ab).
 3. Optional: Nutze in Chrome eine Erweiterung wie *Custom New Tab URL*, um die Datei automatisch bei jedem neuen Tab zu öffnen.
+4. Optional: Anstelle eines eigenen Webservers kannst du auch [http://homepage.pfeifferch.eu/](http://homepage.pfeifferch.eu/) nutzen. Lege jedoch regelmäßig Backups an – wenn der Dienst eingestellt wird, kommst du sonst an deine Sachen nicht mehr ran.
 
-### 🤖 Co-Authored in Nerd-Speak
+### 🤖 Co-Authored
 > `git commit -m "feat: bypassed Chrome's 8-pin limitation"`  
 > Dieses Projekt wurde im **Pair-Programming-Modus mit Gemini (LLM-Copilot)** aus dem Äther compiliert: Mensch liefert die Vision, Edge-Cases und UX-Anforderungen – KI spuckt sauberes Single-File-HTML, Tailwind-Utility-Klassen und asynchrone `IndexedDB`-Promises aus. Kein einziger `node_modules`-Ordner musste für diese Datei leiden.
 
@@ -65,7 +66,8 @@ All bookmarks and preferences are stored **100% locally in your browser via `Ind
 1. Download the `index.html` file.
 2. Open it directly in your browser (or host it locally / on your own server).
 3. Optional: Use a Chrome extension like *Custom New Tab URL* to automatically load this file on every new tab.
+4. Optional: Instead of your own web server, you can also use [http://homepage.pfeifferch.eu/](http://homepage.pfeifferch.eu/). Just back up your data before the day comes, or when this service shuts down, your links will be gone!
 
-### 🤖 Co-Authored in Nerd-Speak
+### 🤖 Co-Authored
 > `git commit -m "feat: bypassed Chrome's 8-pin limitation"`  
 > This project was **pair-programmed into existence with Gemini (LLM Copilot)**: human provided the vision, edge cases, and UX specs – AI streamed back clean single-file HTML, Tailwind utility classes, and async `IndexedDB` promises. Zero `node_modules` folders were harmed in the making of this app.
