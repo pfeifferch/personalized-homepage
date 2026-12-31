@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Startseite</title>
+  <!-- Individuelles SVG-Favicon als Data-URI (4x6-Raster-Look mit News-Feed-Akzent) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23162238'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='116' height='116' rx='26' fill='url(%23bg)' stroke='%2327364f' stroke-width='2'/%3E%3Cg fill='%2364748b' opacity='0.85'%3E%3Crect x='20' y='20' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='43' y='20' width='18' height='10' rx='3'/%3E%3Crect x='66' y='20' width='18' height='10' rx='3'/%3E%3Crect x='89' y='20' width='19' height='10' rx='3'/%3E%3Crect x='20' y='34' width='18' height='10' rx='3'/%3E%3Crect x='43' y='34' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='66' y='34' width='18' height='10' rx='3'/%3E%3Crect x='89' y='34' width='19' height='10' rx='3'/%3E%3Crect x='20' y='48' width='18' height='10' rx='3'/%3E%3Crect x='43' y='48' width='18' height='10' rx='3'/%3E%3Crect x='66' y='48' width='18' height='10' rx='3'/%3E%3Crect x='89' y='48' width='19' height='10' rx='3'/%3E%3C/g%3E%3Cline x1='20' y1='68' x2='108' y2='68' stroke='%23334155' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='20' y='78' width='62' height='7' rx='3.5' fill='%23e2e8f0' opacity='0.9'/%3E%3Crect x='20' y='91' width='44' height='6' rx='3' fill='%2364748b' opacity='0.7'/%3E%3Crect x='20' y='103' width='54' height='6' rx='3' fill='%23475569' opacity='0.7'/%3E%3Cg transform='translate(88,82)'%3E%3Ccircle cx='14' cy='14' r='14' fill='url(%23ac)'/%3E%3Ccircle cx='9.5' cy='18.5' r='2.2' fill='%230b1220'/%3E%3Cpath d='M9.5 13.5 A5 5 0 0 1 14.5 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9.5 9 A9.5 9.5 0 0 1 19 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0b1220',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            skyaccent: '#38bdf8',
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Dezente Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Responsives 4-Spalten-Raster (mitwachsend per grid-auto-flow: row) */
+    .bookmarks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row;
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .bookmarks-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      .bookmarks-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    /* Drag & Drop Hervorhebung */
+    .bookmark-card.dragging {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+    .bookmark-card.drag-over {
+      outline: 2px dashed #38bdf8;
+      outline-offset: 2px;
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Validierungszustand für ungültige HEX-Eingabe */
+    .is-invalid {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+    }
+
+    /* Weiches Einblenden */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0f172a] text-slate-100 transition-colors duration-200 selection:bg-sky-400/25">
+
+  <!-- Dezente Kopfzeile -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f172a]/85 border-b border-slate-800/70" id="topHeader">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <!-- Uhrzeit, Datum & kleines Logo links -->
+      <div class="flex items-center gap-2.5 select-none">
+        <svg class="w-5 h-5 shrink-0 rounded-md" viewBox="0 0 128 128" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="26" fill="#1e293b" stroke="#334155" stroke-width="4" />
+          <rect x="24" y="26" width="22" height="14" rx="4" fill="#38bdf8" />
+          <rect x="53" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="82" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="24" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="53" y="48" width="22" height="14" rx="4" fill="#38bdf8" />
+          <rect x="82" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+          <rect x="24" y="78" width="80" height="8" rx="4" fill="#e2e8f0" opacity="0.85" />
+          <rect x="24" y="94" width="52" height="8" rx="4" fill="#64748b" opacity="0.7" />
+        </svg>
+        <div class="flex items-baseline gap-3">
+          <span id="clockTime" class="text-sm font-semibold tracking-tight text-slate-100 tabular-nums">--:--</span>
+          <span id="clockDate" class="text-xs text-slate-400 hidden sm:inline">--</span>
+        </div>
+      </div>
+
+      <!-- Rechte Ecke: Theme-Badge (nur bei benutzerdefiniertem Thema) & Bearbeiten Toggle (Zahnrad) -->
+      <div class="flex items-center gap-2">
+        <span
+          id="headerThemeBadge"
+          class="hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 select-none"
+        ></span>
+        <button
+          id="editModeToggleBtn"
+          type="button"
+          title="Bearbeiten-Modus umschalten"
+          aria-label="Bearbeiten-Modus umschalten"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400/50 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-10 transition-all duration-200">
+
+    <!-- Anpassbare Begrüßung (Standard: "Startseite" bzw. PAGE_THEME; wird ausgeblendet, wenn bewusst geleert) -->
+    <section id="greetingSection" class="pt-4 pb-2 text-center select-none animate-fade-in-up">
+      <h1 id="greetingText" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">Startseite</h1>
+    </section>
+
+    <!-- Aktionsleiste für den Bearbeiten-Modus (standardmäßig komplett ausgeblendet) -->
+    <section
+      id="editToolbar"
+      class="hidden animate-fade-in-up rounded-2xl bg-[#1e293b] border border-slate-700/80 shadow-lg p-4 space-y-4"
+      aria-label="Bearbeitungsleiste"
+    >
+      <!-- Obere Zeile: Status, aktives Thema & Hauptaktionen -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
+          <span class="text-sm font-semibold text-slate-100">Bearbeiten-Modus aktiv</span>
+          <span id="slotStatsBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#0f172a]/80 border border-slate-700 text-slate-300">0 / 24 belegt</span>
+          <span id="activeThemeDbBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 font-mono">DB: default</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="addBookmarkBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            + Neues Lesezeichen
+          </button>
+
+          <button
+            id="addSlotBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-100 transition-colors cursor-pointer"
+          >
+            + Feld hinzufügen
+          </button>
+
+          <button
+            id="removeSlotBtn"
+            type="button"
+            title="Entfernt das letzte Feld nur, wenn es leer ist und mehr als 24 Felder vorhanden sind"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            − Letztes leeres Feld
+          </button>
+
+          <button
+            id="doneEditingBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-600 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
+          >
+            Fertig
+          </button>
+        </div>
+      </div>
+
+      <!-- Mittlere Zeile: Begrüßung & Leere Felder ausblenden -->
+      <div class="pt-3 border-t border-slate-700/80 grid grid-cols-1 lg:grid-cols-2 gap-3 items-center">
+        <div class="flex items-center gap-2">
+          <label for="greetingInput" class="text-xs font-medium text-slate-300 shrink-0">Begrüßung:</label>
+          <input
+            id="greetingInput"
+            type="text"
+            placeholder="z. B. Startseite (leer = ausblenden)"
+            class="w-full px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+          />
+          <button
+            id="clearGreetingBtn"
+            type="button"
+            title="Begrüßung löschen (ausblenden)"
+            class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-colors cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              id="hideEmptySlotsToggle"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-600 text-sky-400 focus:ring-sky-400/50 bg-[#0f172a]"
+            />
+            <span class="text-xs sm:text-sm font-medium text-slate-200">Leere Lesezeichen-Felder ausblenden</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Untere Zeile: Import / Export / RSS / Alle löschen -->
+      <div class="pt-3 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="importJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            JSON Importieren
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            JSON Exportieren
+          </button>
+
+          <button
+            id="configureFeedBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path>
+              <circle cx="5" cy="19" r="1"></circle>
+            </svg>
+            RSS-Feed anpassen
+          </button>
+        </div>
+
+        <button
+          id="deleteAllBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          </svg>
+          Alle löschen
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400">
+        Tipp: Jedes Thema (<code class="text-slate-300">PAGE_THEME</code>) speichert seine Lesezeichen und Einstellungen in einer eigenen IndexedDB. Export und Import sind automatisch auf das aktuelle Thema bezogen.
+      </p>
+    </section>
+
+    <!-- Lesezeichen-Raster (Standard: 24 Slots / 4x6, dynamisch erweiterbar) -->
+    <section aria-label="Lesezeichen">
+      <div id="bookmarksGrid" class="bookmarks-grid">
+        <!-- Kacheln werden dynamisch aus IndexedDB gerendert -->
+      </div>
+    </section>
+
+    <!-- Newsfeed / Discover Bereich -->
+    <section id="newsSection" class="pt-6 border-t border-slate-800/90 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+              <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"></path>
+            </svg>
+            Nachrichten / Discover
+          </h2>
+          <p id="activeFeedLabel" class="text-xs text-slate-400 mt-0.5">
+            Quelle: wird geladen...
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Schnellauswahl direkt im News-Header -->
+          <div class="hidden sm:flex items-center gap-1.5 mr-1">
+            <button type="button" data-quick-name="Tagesschau" data-quick-url="https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml" class="quick-feed-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#1e293b] hover:bg-slate-700 border border-slate-700/80 text-slate-300 transition-colors cursor-pointer">Tagesschau</button>
+            <button type="button" data-quick-name="Heise Online" data-quick-url="https://www.heise.de/rss/heise-atom.xml" class="quick-feed-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#1e293b] hover:bg-slate-700 border border-slate-700/80 text-slate-300 transition-colors cursor-pointer">Heise</button>
+            <button type="button" data-quick-name="Golem.de" data-quick-url="https://rss.golem.de/rss.php?feed=RSS2.0" class="quick-feed-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#1e293b] hover:bg-slate-700 border border-slate-700/80 text-slate-300 transition-colors cursor-pointer">Golem</button>
+          </div>
+
+          <!-- Aktualisieren -->
+          <button
+            id="refreshFeedBtn"
+            type="button"
+            title="Nachrichten aktualisieren"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-[#1e293b] border border-transparent hover:border-slate-700 transition-colors cursor-pointer"
+          >
+            <svg id="refreshFeedIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Transparenter Hinweis zu Chrome Discover / CORS -->
+      <div class="rounded-xl bg-[#1e293b]/70 border border-slate-800 px-4 py-3 flex items-start gap-3">
+        <svg class="w-4 h-4 text-[#38bdf8] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <p class="text-xs leading-relaxed text-slate-400">
+          <strong class="font-medium text-slate-300">Hinweis zu Chrome Discover &amp; GitHub Pages:</strong>
+          Da statische Seiten keinen eigenen Server-Proxy mitbringen und Chrome den internen Discover-Feed blockiert, nutzt der Reader eine Multi-Proxy-Fallback-Kette (rss2json → allorigins XML + DOMParser → corsproxy.io). Manche Feeds können Proxys dennoch ablehnen.
+        </p>
+      </div>
+
+      <!-- News-Karten Grid -->
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Wird dynamisch befüllt -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Lesezeichen anlegen / bearbeiten -->
+  <div id="bookmarkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between">
+        <h3 id="bookmarkModalTitle" class="text-base font-semibold text-slate-100">Neues Lesezeichen</h3>
+        <button id="closeBookmarkModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookmarkForm" class="p-5 space-y-4">
+        <input type="hidden" id="bookmarkIdInput" />
+
+        <div>
+          <label for="bookmarkTitleInput" class="block text-xs font-medium text-slate-300 mb-1.5">Titel *</label>
+          <input
+            id="bookmarkTitleInput"
+            type="text"
+            required
+            placeholder="z. B. MakerWorld"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+          />
+        </div>
+
+        <div>
+          <label for="bookmarkUrlInput" class="block text-xs font-medium text-slate-300 mb-1.5">URL *</label>
+          <input
+            id="bookmarkUrlInput"
+            type="text"
+            required
+            placeholder="https://makerworld.com"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+          />
+          <p class="mt-1 text-[11px] text-slate-400">https:// wird automatisch ergänzt, falls es fehlt.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="bookmarkSlotInput" class="block text-xs font-medium text-slate-300 mb-1.5">Slot-Position (ab 1)</label>
+            <input
+              id="bookmarkSlotInput"
+              type="number"
+              min="1"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+            />
+          </div>
+          <div>
+            <label for="bookmarkIconInput" class="block text-xs font-medium text-slate-300 mb-1.5">Eigene Icon-URL (optional)</label>
+            <input
+              id="bookmarkIconInput"
+              type="text"
+              placeholder="Automatisch (HTTPS)"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+            />
+          </div>
+        </div>
+
+        <!-- Fallback-Icon: Vorschau + Color-Picker + direkte HEX-Eingabe + 10 Swatches -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="bm-fallback-hex-input" class="block text-xs font-medium text-slate-300">Fallback-Icon Farbe</label>
+            <div class="flex items-center gap-2">
+              <span
+                id="fallbackPreviewBadge"
+                class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs font-bold border border-slate-600/60 select-none shrink-0"
+                style="background-color: #38bdf8; color: #0b1220;"
+              >A</span>
+              <input
+                id="bm-fallback-color"
+                type="color"
+                value="#38bdf8"
+                aria-label="Fallback-Farbe wählen"
+                class="w-9 h-7 rounded-lg bg-[#0f172a] border border-slate-700 cursor-pointer p-0.5 shrink-0"
+              />
+              <input
+                id="bm-fallback-hex-input"
+                type="text"
+                placeholder="#38BDF8"
+                maxlength="7"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Hex-Farbcode eingeben"
+                class="w-24 px-2 py-1 rounded-lg text-xs font-mono uppercase bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div id="colorPickerRow" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="bookmarkColorInput" value="#38bdf8" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            id="cancelBookmarkModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 transition-colors cursor-pointer"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm transition-colors cursor-pointer"
+          >
+            Speichern
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RSS-Feed anpassen -->
+  <div id="feedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-100">RSS-Feed anpassen</h3>
+        <button id="closeFeedModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <span class="block text-xs font-medium text-slate-300 mb-2">Schnellauswahl (deutsche Feeds)</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset-name="Tagesschau" data-preset-url="https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+              Tagesschau
+            </button>
+            <button type="button" data-preset-name="Heise Online" data-preset-url="https://www.heise.de/rss/heise-atom.xml" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+              Heise Online
+            </button>
+            <button type="button" data-preset-name="Golem.de" data-preset-url="https://rss.golem.de/rss.php?feed=RSS2.0" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+              Golem.de
+            </button>
+            <button type="button" data-preset-name="Deutschlandfunk" data-preset-url="https://www.deutschlandfunk.de/nachrichten-100.rss" class="feed-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+              Deutschlandfunk
+            </button>
+          </div>
+        </div>
+
+        <form id="feedForm" class="space-y-3">
+          <div>
+            <label for="feedNameInput" class="block text-xs font-medium text-slate-300 mb-1.5">Name der Quelle</label>
+            <input
+              id="feedNameInput"
+              type="text"
+              required
+              placeholder="z. B. Tagesschau"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+            />
+          </div>
+
+          <div>
+            <label for="feedUrlInput" class="block text-xs font-medium text-slate-300 mb-1.5">RSS-Feed-URL</label>
+            <input
+              id="feedUrlInput"
+              type="url"
+              required
+              placeholder="https://..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+            />
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2">
+            <button id="cancelFeedModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 cursor-pointer">
+              Abbrechen
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm cursor-pointer">
+              Speichern &amp; laden
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Import-Optionen (Ersetzen oder Zusammenführen) -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="px-5 py-4 border-b border-slate-700/80">
+        <h3 class="text-base font-semibold text-slate-100">Lesezeichen importieren</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="importSummaryText" class="text-sm text-slate-300 leading-relaxed">
+          Es wurden 0 Lesezeichen in der Datei gefunden.
+        </p>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <button id="importCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 cursor-pointer">
+            Abbrechen
+          </button>
+          <button id="importMergeBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 cursor-pointer">
+            Zusammenführen
+          </button>
+          <button id="importReplaceBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] shadow-sm cursor-pointer">
+            Alle ersetzen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Benutzerdefinierte Bestätigung -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
+      <div class="p-5 space-y-2.5">
+        <h3 id="confirmModalTitle" class="text-base font-semibold text-slate-100">Bestätigen</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-[#0f172a]/70 border-t border-slate-700/80 flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700/80 cursor-pointer">
+          Abbrechen
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">
+          Bestätigen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         THEMEN-KONFIGURATION (HIER ANPASSEN FÜR UNTERSEITEN)
+         ---------------------------------------------------------------------
+         Dupliziere diese HTML-Datei einfach unter einem eigenen Namen, z. B.:
+         - index.html    -> PAGE_THEME = ""            (Standard: "Startseite")
+         - 3dprint.html  -> PAGE_THEME = "3D-Print"    (eigene DB + 3D-Presets)
+         - social.html   -> PAGE_THEME = "SocialMedia" (eigene DB + Social-Presets)
+         - homelab.html  -> PAGE_THEME = "Homelab"     (eigene leere DB)
+
+         Maßgeblich ist allein der Wert von PAGE_THEME; der Dateiname dient
+         nur deiner eigenen Übersicht. Jedes Thema erhält automatisch eine
+         komplett isolierte IndexedDB sowie eigene JSON-Backups.
+      ===================================================================== */
+      const PAGE_THEME = "3D-Print"; // Leer lassen für "Startseite", oder z.B. "3D-Print", "SocialMedia"
+
+      // Normalisiert PAGE_THEME zu einem sicheren Schlüssel (z.B. "3D-Print" -> "3d-print")
+      const themeKey = PAGE_THEME
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'default';
+
+      // Lesbarer Themen-Name für Standard-Begrüßung, Seitentitel & Export
+      const themeLabel = PAGE_THEME.trim() || 'Startseite';
+
+      /* =====================================================================
+         1. KONFIGURATION, DATENBANK & THEMEN-PRESETS
+      ===================================================================== */
+      const DB_NAME = `NewTabDashboard_${themeKey}`;
+      const DB_VERSION = 1;
+      const STORE_BOOKMARKS = 'bookmarks';
+      const STORE_SETTINGS = 'settings';
+      const DEFAULT_SLOT_COUNT = 24; // Standard: 4 Spalten x 6 Reihen
+      const DEFAULT_FALLBACK_COLOR = '#38bdf8';
+
+      // 10 Schnellauswahl-Farben (zusätzlich zu Color-Picker & HEX-Textfeld)
+      const ACCENT_COLORS = [
+        '#38bdf8', // Sky
+        '#3b82f6', // Blau
+        '#6366f1', // Indigo
+        '#8b5cf6', // Violett
+        '#ec4899', // Pink
+        '#f43f5e', // Rose
+        '#f97316', // Orange
+        '#eab308', // Gelb
+        '#10b981', // Smaragd
+        '#64748b', // Slate
+      ];
+
+      // Themen-spezifische Presets (Begrüßung, RSS-Feed & Start-Lesezeichen)
+      const THEME_PRESETS = {
+        default: {
+          greeting: 'Startseite',
+          feed: {
+            name: 'Tagesschau',
+            url: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
+          },
+          bookmarks: [
+            { title: 'Google', url: 'https://www.google.de', color: '#3b82f6' },
+            { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
+            { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
+            { title: 'Google Drive', url: 'https://drive.google.com', color: '#10b981' },
+            { title: 'Google Maps', url: 'https://maps.google.de', color: '#22c55e' },
+            { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#38bdf8' },
+            { title: 'Heise Online', url: 'https://www.heise.de', color: '#f97316' },
+            { title: 'Golem.de', url: 'https://www.golem.de', color: '#06b6d4' },
+            { title: 'Wikipedia', url: 'https://de.wikipedia.org', color: '#64748b' },
+            { title: 'GitHub', url: 'https://github.com', color: '#475569' },
+            { title: 'ChatGPT', url: 'https://chatgpt.com', color: '#10b981' },
+            { title: 'Gemini', url: 'https://gemini.google.com', color: '#6366f1' },
+            { title: 'Amazon', url: 'https://www.amazon.de', color: '#f59e0b' },
+            { title: 'eBay', url: 'https://www.ebay.de', color: '#3b82f6' },
+            { title: 'Kleinanzeigen', url: 'https://www.kleinanzeigen.de', color: '#84cc16' },
+            { title: 'PayPal', url: 'https://www.paypal.com/de', color: '#2563eb' },
+            { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
+            { title: 'X / Twitter', url: 'https://x.com', color: '#475569' },
+            { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
+            { title: 'Spotify', url: 'https://open.spotify.com', color: '#22c55e' },
+            { title: 'Netflix', url: 'https://www.netflix.com', color: '#dc2626' },
+            { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
+            { title: 'DeepL', url: 'https://www.deepl.com/de/translator', color: '#0284c7' },
+            { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#38bdf8' },
+          ],
+        },
+        '3d-print': {
+          greeting: '3D-Print',
+          feed: {
+            name: 'Heise Online',
+            url: 'https://www.heise.de/rss/heise-atom.xml',
+          },
+          bookmarks: [
+            { title: 'MakerWorld', url: 'https://makerworld.com', color: '#10b981' },
+            { title: 'Tinkercad', url: 'https://www.tinkercad.com', color: '#3b82f6' },
+            { title: 'Thingiverse', url: 'https://www.thingiverse.com', color: '#0284c7' },
+            { title: 'Printables', url: 'https://www.printables.com', color: '#f97316' },
+            { title: 'Cults3D', url: 'https://cults3d.com', color: '#8b5cf6' },
+            { title: 'Thangs', url: 'https://thangs.com', color: '#6366f1' },
+            { title: 'Anycubic', url: 'https://www.anycubic.com', color: '#0ea5e9' },
+            { title: 'Yeggi', url: 'https://www.yeggi.com', color: '#eab308' },
+          ],
+        },
+        socialmedia: {
+          greeting: 'SocialMedia',
+          feed: {
+            name: 'Golem.de',
+            url: 'https://rss.golem.de/rss.php?feed=RSS2.0',
+          },
+          bookmarks: [
+            { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
+            { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
+            { title: 'Mastodon', url: 'https://mastodon.social', color: '#6366f1' },
+            { title: 'Bluesky', url: 'https://bsky.app', color: '#0ea5e9' },
+            { title: 'Instagram', url: 'https://www.instagram.com', color: '#ec4899' },
+            { title: 'X', url: 'https://x.com', color: '#475569' },
+            { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
+            { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
+          ],
+        },
+      };
+
+      // Aktives Preset auflösen (unbekannte PAGE_THEME-Werte starten mit leerem 24-Slot-Raster)
+      const activePreset = THEME_PRESETS[themeKey] || {
+        greeting: themeLabel,
+        feed: { ...THEME_PRESETS.default.feed },
+        bookmarks: [],
+      };
+
+      const FALLBACK_NEWS = [
+        {
+          title: 'RSS-Feed konnte aktuell nicht live abgerufen werden',
+          link: activePreset.feed.url,
+          pubDate: new Date().toISOString(),
+          description: 'Auf GitHub Pages blockieren manche Quellen öffentliche Proxys oder CORS. Teste eine andere Quelle oder aktualisiere später erneut.',
+          source: 'Hinweis',
+        },
+        {
+          title: `Isolierte Datenbank aktiv: ${themeKey}`,
+          link: '#bookmarksGrid',
+          pubDate: new Date().toISOString(),
+          description: `Diese Seite nutzt die IndexedDB „${DB_NAME}“. Änderungen und JSON-Backups beeinflussen keine anderen Themen-Seiten.`,
+          source: 'Multi-Theme',
+        },
+        {
+          title: 'Dynamisches Raster (24+ Felder)',
+          link: '#topHeader',
+          pubDate: new Date().toISOString(),
+          description: 'Im Bearbeiten-Modus (Zahnrad oben rechts) kannst du mit „+ Feld hinzufügen“ jederzeit weitere Lesezeichen-Slots anlegen.',
+          source: 'Startseite',
+        },
+      ];
+
+      /* =====================================================================
+         2. ZUSTAND & DOM-REFERENZEN
+      ===================================================================== */
+      let db = null;
+      let bookmarks = [];
+      let slotCount = DEFAULT_SLOT_COUNT;
+      let isEditMode = false;
+      let currentFeed = { ...activePreset.feed };
+      let greetingTextValue = activePreset.greeting;
+      let hideEmptySlots = false;
+      let pendingImportData = null;
+      let draggedFromSlot = null;
+
+      const el = {
+        mainContent: document.getElementById('mainContent'),
+        clockTime: document.getElementById('clockTime'),
+        clockDate: document.getElementById('clockDate'),
+        headerThemeBadge: document.getElementById('headerThemeBadge'),
+        editModeToggleBtn: document.getElementById('editModeToggleBtn'),
+        greetingSection: document.getElementById('greetingSection'),
+        greetingText: document.getElementById('greetingText'),
+        greetingInput: document.getElementById('greetingInput'),
+        clearGreetingBtn: document.getElementById('clearGreetingBtn'),
+        hideEmptySlotsToggle: document.getElementById('hideEmptySlotsToggle'),
+        editToolbar: document.getElementById('editToolbar'),
+        slotStatsBadge: document.getElementById('slotStatsBadge'),
+        activeThemeDbBadge: document.getElementById('activeThemeDbBadge'),
+        addBookmarkBtn: document.getElementById('addBookmarkBtn'),
+        addSlotBtn: document.getElementById('addSlotBtn'),
+        removeSlotBtn: document.getElementById('removeSlotBtn'),
+        doneEditingBtn: document.getElementById('doneEditingBtn'),
+        importJsonBtn: document.getElementById('importJsonBtn'),
+        importFileInput: document.getElementById('importFileInput'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        configureFeedBtn: document.getElementById('configureFeedBtn'),
+        deleteAllBtn: document.getElementById('deleteAllBtn'),
+        bookmarksGrid: document.getElementById('bookmarksGrid'),
+        activeFeedLabel: document.getElementById('activeFeedLabel'),
+        refreshFeedBtn: document.getElementById('refreshFeedBtn'),
+        refreshFeedIcon: document.getElementById('refreshFeedIcon'),
+        newsGrid: document.getElementById('newsGrid'),
+        // Bookmark Modal
+        bookmarkModal: document.getElementById('bookmarkModal'),
+        bookmarkModalTitle: document.getElementById('bookmarkModalTitle'),
+        bookmarkForm: document.getElementById('bookmarkForm'),
+        bookmarkIdInput: document.getElementById('bookmarkIdInput'),
+        bookmarkTitleInput: document.getElementById('bookmarkTitleInput'),
+        bookmarkUrlInput: document.getElementById('bookmarkUrlInput'),
+        bookmarkSlotInput: document.getElementById('bookmarkSlotInput'),
+        bookmarkIconInput: document.getElementById('bookmarkIconInput'),
+        bookmarkColorPicker: document.getElementById('bm-fallback-color'),
+        bookmarkHexInput: document.getElementById('bm-fallback-hex-input'),
+        fallbackPreviewBadge: document.getElementById('fallbackPreviewBadge'),
+        bookmarkColorInput: document.getElementById('bookmarkColorInput'),
+        colorPickerRow: document.getElementById('colorPickerRow'),
+        closeBookmarkModalBtn: document.getElementById('closeBookmarkModalBtn'),
+        cancelBookmarkModalBtn: document.getElementById('cancelBookmarkModalBtn'),
+        // Feed Modal
+        feedModal: document.getElementById('feedModal'),
+        feedForm: document.getElementById('feedForm'),
+        feedNameInput: document.getElementById('feedNameInput'),
+        feedUrlInput: document.getElementById('feedUrlInput'),
+        closeFeedModalBtn: document.getElementById('closeFeedModalBtn'),
+        cancelFeedModalBtn: document.getElementById('cancelFeedModalBtn'),
+        // Import Modal
+        importModal: document.getElementById('importModal'),
+        importSummaryText: document.getElementById('importSummaryText'),
+        importCancelBtn: document.getElementById('importCancelBtn'),
+        importMergeBtn: document.getElementById('importMergeBtn'),
+        importReplaceBtn: document.getElementById('importReplaceBtn'),
+        // Confirm Modal
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        // Toast
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      /* =====================================================================
+         3. INDEXEDDB-DATENBANKSCHICHT (PRO THEMA ISOLIERT)
+      ===================================================================== */
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+          request.onupgradeneeded = (event) => {
+            const database = event.target.result;
+            if (!database.objectStoreNames.contains(STORE_BOOKMARKS)) {
+              const store = database.createObjectStore(STORE_BOOKMARKS, { keyPath: 'id' });
+              store.createIndex('order', 'order', { unique: false });
+            }
+            if (!database.objectStoreNames.contains(STORE_SETTINGS)) {
+              database.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+            }
+          };
+
+          request.onsuccess = (event) => resolve(event.target.result);
+          request.onerror = (event) => reject(event.target.error);
+        });
+      }
+
+      function dbGetAllBookmarks() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readonly');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPutBookmark(item) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbDeleteBookmark(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbReplaceAllBookmarks(items) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BOOKMARKS, 'readwrite');
+          const store = tx.objectStore(STORE_BOOKMARKS);
+          store.clear();
+          items.forEach((item) => store.put(item));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbGetSetting(key, fallback = null) {
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_SETTINGS, 'readonly');
+          const store = tx.objectStore(STORE_SETTINGS);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result.value : fallback);
+          req.onerror = () => resolve(fallback);
+        });
+      }
+
+      function dbSetSetting(key, value) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+          const store = tx.objectStore(STORE_SETTINGS);
+          const req = store.put({ key, value });
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      /* =====================================================================
+         4. HILFSFUNKTIONEN, HEX-NORMALISIERUNG, KONTRAST & FAVICON-RESOLVER
+      ===================================================================== */
+      function generateId() {
+        if (window.crypto && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'bm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function normalizeUrl(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function parseHexColor(raw) {
+        const cleaned = (raw || '').trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+          return (
+            '#' +
+            cleaned
+              .split('')
+              .map((ch) => ch + ch)
+              .join('')
+              .toUpperCase()
+          );
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+          return '#' + cleaned.toUpperCase();
+        }
+        return null;
+      }
+
+      function sanitizeHexColor(raw, fallback = DEFAULT_FALLBACK_COLOR) {
+        const parsed = parseHexColor(raw);
+        return (parsed || fallback).toLowerCase();
+      }
+
+      function getContrastTextColor(hexColor, darkColor = '#0b1220', lightColor = '#f8fafc') {
+        const parsed = parseHexColor(hexColor);
+        if (!parsed) return lightColor;
+        const hex = parsed.slice(1);
+
+        const toLinear = (channel) => {
+          const srgb = parseInt(channel, 16) / 255;
+          return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        };
+
+        const r = toLinear(hex.slice(0, 2));
+        const g = toLinear(hex.slice(2, 4));
+        const b = toLinear(hex.slice(4, 6));
+
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return luminance > 0.35 ? darkColor : lightColor;
+      }
+
+      function extractDomain(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch {
+          return url;
+        }
+      }
+
+      function getFaviconCandidates(bookmark) {
+        const candidates = [];
+        const domain = extractDomain(bookmark.url);
+
+        if (bookmark.iconUrl && bookmark.iconUrl.trim()) {
+          const custom = bookmark.iconUrl.trim();
+          if (/^https:\/\//i.test(custom) || /^data:image\//i.test(custom)) {
+            candidates.push(custom);
+          } else if (/^http:\/\//i.test(custom)) {
+            candidates.push(custom.replace(/^http:\/\//i, 'https://'));
+          }
+        }
+
+        if (domain) {
+          candidates.push(`https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`);
+          candidates.push(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`);
+        }
+
+        return [...new Set(candidates)];
+      }
+
+      function getBookmarkSlot(bm, fallbackIndex = 0) {
+        if (typeof bm.slot === 'number' && bm.slot >= 0) return bm.slot;
+        if (typeof bm.order === 'number' && bm.order >= 0) return bm.order;
+        return fallbackIndex;
+      }
+
+      function normalizeBookmarkSlots(list) {
+        const used = new Set();
+        return list.map((bm, idx) => {
+          let s = getBookmarkSlot(bm, idx);
+          while (used.has(s)) s += 1;
+          used.add(s);
+          return {
+            ...bm,
+            color: sanitizeHexColor(bm.color || bm.fallbackColor, DEFAULT_FALLBACK_COLOR),
+            slot: s,
+            order: s,
+          };
+        });
+      }
+
+      function findFirstFreeSlot() {
+        const used = new Set(bookmarks.map((b) => b.slot));
+        for (let i = 0; i < slotCount; i++) {
+          if (!used.has(i)) return i;
+        }
+        return slotCount;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function formatRelativeDate(dateStr) {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '';
+        const diffMs = Date.now() - d.getTime();
+        const diffMin = Math.floor(diffMs / 60000);
+        if (diffMin < 1) return 'Gerade eben';
+        if (diffMin < 60) return `vor ${diffMin} Min.`;
+        const diffStd = Math.floor(diffMin / 60);
+        if (diffStd < 24) return `vor ${diffStd} Std.`;
+        return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-800 text-slate-100 border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border animate-fade-in-up ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
+      }
+
+      function openConfirmModal({ title, message, okText = 'Löschen' }) {
+        return new Promise((resolve) => {
+          el.confirmModalTitle.textContent = title;
+          el.confirmModalMessage.textContent = message;
+          el.confirmOkBtn.textContent = okText;
+          el.confirmModal.classList.remove('hidden');
+          el.confirmModal.classList.add('flex');
+
+          const cleanup = (result) => {
+            el.confirmModal.classList.add('hidden');
+            el.confirmModal.classList.remove('flex');
+            el.confirmOkBtn.removeEventListener('click', onOk);
+            el.confirmCancelBtn.removeEventListener('click', onCancel);
+            resolve(result);
+          };
+
+          const onOk = () => cleanup(true);
+          const onCancel = () => cleanup(false);
+
+          el.confirmOkBtn.addEventListener('click', onOk);
+          el.confirmCancelBtn.addEventListener('click', onCancel);
+        });
+      }
+
+      /* =====================================================================
+         5. UHRZEIT, BEGRÜßUNG & DYNAMISCHER SEITENTITEL
+      ===================================================================== */
+      function updateClock() {
+        const now = new Date();
+        el.clockTime.textContent = now.toLocaleTimeString('de-DE', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        el.clockDate.textContent = now.toLocaleDateString('de-DE', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        });
+      }
+
+      function updateGreetingUI() {
+        const trimmed = (greetingTextValue || '').trim();
+        document.title = trimmed || themeLabel;
+
+        if (trimmed) {
+          el.greetingText.textContent = trimmed;
+          el.greetingSection.classList.remove('hidden');
+          el.mainContent.classList.remove('pt-2', 'space-y-6');
+          el.mainContent.classList.add('pt-6', 'space-y-10');
+        } else {
+          el.greetingText.textContent = '';
+          el.greetingSection.classList.add('hidden');
+          el.mainContent.classList.remove('pt-6', 'space-y-10');
+          el.mainContent.classList.add('pt-2', 'space-y-6');
+        }
+      }
+
+      /* =====================================================================
+         6. LESEZEICHEN RENDERN (Dynamisches Raster + Drag & Drop)
+      ===================================================================== */
+      function renderBookmarks() {
+        el.bookmarksGrid.innerHTML = '';
+
+        const maxOccupiedSlot = bookmarks.reduce((max, bm) => Math.max(max, bm.slot ?? -1), -1);
+        if (maxOccupiedSlot + 1 > slotCount) {
+          slotCount = maxOccupiedSlot + 1;
+        }
+
+        const slotMap = new Map();
+        bookmarks.forEach((bm) => slotMap.set(bm.slot, bm));
+
+        el.slotStatsBadge.textContent = `${bookmarks.length} / ${slotCount} belegt`;
+        el.removeSlotBtn.disabled = slotCount <= DEFAULT_SLOT_COUNT;
+
+        for (let slotIndex = 0; slotIndex < slotCount; slotIndex++) {
+          const bm = slotMap.get(slotIndex);
+
+          if (!bm) {
+            if (!isEditMode && hideEmptySlots) {
+              continue;
+            }
+
+            const emptyCard = document.createElement('div');
+            emptyCard.dataset.slot = String(slotIndex);
+
+            if (isEditMode) {
+              emptyCard.className = 'bookmark-card rounded-2xl border border-dashed border-slate-600/80 hover:border-[#38bdf8] bg-slate-900/30 hover:bg-sky-400/10 p-4 flex items-center justify-center gap-2 text-xs font-medium text-slate-400 hover:text-[#38bdf8] transition-colors min-h-[76px] cursor-pointer';
+              emptyCard.innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14"></path>
+                </svg>
+                <span>Slot ${slotIndex + 1}</span>
+              `;
+              emptyCard.addEventListener('click', () => openBookmarkModal(null, slotIndex));
+              emptyCard.addEventListener('dragover', handleDragOver);
+              emptyCard.addEventListener('dragleave', handleDragLeave);
+              emptyCard.addEventListener('drop', handleDrop);
+            } else {
+              emptyCard.className = 'rounded-2xl border border-dashed border-slate-800/90 bg-slate-900/20 min-h-[76px]';
+              emptyCard.setAttribute('aria-hidden', 'true');
+            }
+
+            el.bookmarksGrid.appendChild(emptyCard);
+            continue;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'bookmark-card group relative rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 overflow-hidden min-h-[76px]';
+          card.dataset.slot = String(slotIndex);
+          card.dataset.id = bm.id;
+
+          if (isEditMode) {
+            card.draggable = true;
+            card.addEventListener('dragstart', handleDragStart);
+            card.addEventListener('dragend', handleDragEnd);
+            card.addEventListener('dragover', handleDragOver);
+            card.addEventListener('dragleave', handleDragLeave);
+            card.addEventListener('drop', handleDrop);
+          }
+
+          const domain = extractDomain(bm.url);
+          const initial = (bm.title || domain || '?').trim().charAt(0).toUpperCase();
+          const fallbackColor = sanitizeHexColor(bm.color || bm.fallbackColor, DEFAULT_FALLBACK_COLOR);
+          const contrastText = getContrastTextColor(fallbackColor);
+
+          const linkEl = document.createElement('a');
+          linkEl.href = bm.url;
+          linkEl.target = '_self';
+          linkEl.className = 'flex items-center gap-3.5 p-3.5 sm:p-4 h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400/50 rounded-2xl';
+          if (isEditMode) {
+            linkEl.addEventListener('click', (e) => {
+              e.preventDefault();
+              openBookmarkModal(bm, slotIndex);
+            });
+          }
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'relative shrink-0 w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden bg-[#0f172a] border border-slate-700/60';
+
+          const fallbackDiv = document.createElement('div');
+          fallbackDiv.className = 'w-full h-full flex items-center justify-center font-bold text-base select-none';
+          fallbackDiv.style.backgroundColor = fallbackColor;
+          fallbackDiv.style.color = contrastText;
+          fallbackDiv.textContent = initial;
+
+          const candidates = getFaviconCandidates(bm);
+          if (candidates.length > 0) {
+            const img = document.createElement('img');
+            let candidateIndex = 0;
+            img.src = candidates[0];
+            img.alt = bm.title;
+            img.loading = 'lazy';
+            img.className = 'w-6 h-6 object-contain';
+            img.onerror = () => {
+              candidateIndex += 1;
+              if (candidateIndex < candidates.length) {
+                img.src = candidates[candidateIndex];
+              } else {
+                img.remove();
+                iconWrap.appendChild(fallbackDiv);
+              }
+            };
+            iconWrap.appendChild(img);
+          } else {
+            iconWrap.appendChild(fallbackDiv);
+          }
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0 flex-1';
+          textWrap.innerHTML = `
+            <div class="text-sm font-semibold text-slate-100 truncate group-hover:text-[#38bdf8] transition-colors">
+              ${escapeHtml(bm.title)}
+            </div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">
+              ${escapeHtml(domain)}
+            </div>
+          `;
+
+          linkEl.appendChild(iconWrap);
+          linkEl.appendChild(textWrap);
+          card.appendChild(linkEl);
+
+          if (isEditMode) {
+            const controls = document.createElement('div');
+            controls.className = 'absolute top-1.5 right-1.5 flex items-center gap-0.5 bg-[#0f172a]/95 backdrop-blur-sm border border-slate-700 rounded-lg p-0.5 shadow-sm';
+
+            if (slotIndex > 0) {
+              controls.appendChild(createIconActionButton('Nach links verschieben', 'move-left', () => swapSlots(slotIndex, slotIndex - 1)));
+            }
+            if (slotIndex < slotCount - 1) {
+              controls.appendChild(createIconActionButton('Nach rechts verschieben', 'move-right', () => swapSlots(slotIndex, slotIndex + 1)));
+            }
+            controls.appendChild(createIconActionButton('Bearbeiten', 'edit', () => openBookmarkModal(bm, slotIndex)));
+            controls.appendChild(createIconActionButton('Löschen', 'delete', () => handleDeleteBookmark(bm)));
+
+            card.appendChild(controls);
+          }
+
+          el.bookmarksGrid.appendChild(card);
+        }
+      }
+
+      function createIconActionButton(title, type, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = title;
+        const base = 'p-1 rounded-md transition-colors cursor-pointer ';
+        if (type === 'delete') {
+          btn.className = base + 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/15';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>';
+        } else if (type === 'edit') {
+          btn.className = base + 'text-slate-400 hover:text-[#38bdf8] hover:bg-sky-400/15';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+        } else if (type === 'move-left') {
+          btn.className = base + 'text-slate-400 hover:text-slate-100 hover:bg-slate-700';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+        } else if (type === 'move-right') {
+          btn.className = base + 'text-slate-400 hover:text-slate-100 hover:bg-slate-700';
+          btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        }
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onClick();
+        });
+        return btn;
+      }
+
+      /* =====================================================================
+         7. DRAG & DROP + SLOT-TAUSCH
+      ===================================================================== */
+      function handleDragStart(e) {
+        draggedFromSlot = Number(this.dataset.slot);
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(draggedFromSlot));
+      }
+
+      function handleDragEnd() {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.bookmark-card.drag-over').forEach((node) => node.classList.remove('drag-over'));
+      }
+
+      function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (Number(this.dataset.slot) !== draggedFromSlot) {
+          this.classList.add('drag-over');
+        }
+      }
+
+      function handleDragLeave() {
+        this.classList.remove('drag-over');
+      }
+
+      async function handleDrop(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        const targetSlot = Number(this.dataset.slot);
+        if (draggedFromSlot === null || Number.isNaN(targetSlot) || draggedFromSlot === targetSlot) return;
+        await swapSlots(draggedFromSlot, targetSlot);
+        draggedFromSlot = null;
+      }
+
+      async function swapSlots(slotA, slotB) {
+        const bmA = bookmarks.find((b) => b.slot === slotA);
+        const bmB = bookmarks.find((b) => b.slot === slotB);
+
+        if (bmA) {
+          bmA.slot = slotB;
+          bmA.order = slotB;
+          await dbPutBookmark(bmA);
+        }
+        if (bmB) {
+          bmB.slot = slotA;
+          bmB.order = slotA;
+          await dbPutBookmark(bmB);
+        }
+
+        renderBookmarks();
+      }
+
+      /* =====================================================================
+         8. BEARBEITEN-MODUS, FELDER HINZUFÜGEN/ENTFERNEN & CRUD
+      ===================================================================== */
+      function setEditMode(active) {
+        isEditMode = active;
+        if (isEditMode) {
+          el.editToolbar.classList.remove('hidden');
+          el.editModeToggleBtn.classList.add('bg-sky-500', 'text-[#0b1220]', 'hover:bg-sky-400');
+          el.editModeToggleBtn.classList.remove('text-slate-400');
+        } else {
+          el.editToolbar.classList.add('hidden');
+          el.editModeToggleBtn.classList.remove('bg-sky-500', 'text-[#0b1220]', 'hover:bg-sky-400');
+          el.editModeToggleBtn.classList.add('text-slate-400');
+        }
+        renderBookmarks();
+      }
+
+      async function handleAddSlot() {
+        slotCount += 1;
+        await dbSetSetting('slotCount', slotCount);
+        renderBookmarks();
+        showToast(`Feld ${slotCount} hinzugefügt.`, 'success');
+      }
+
+      async function handleRemoveLastSlot() {
+        if (slotCount <= DEFAULT_SLOT_COUNT) return;
+        const lastIndex = slotCount - 1;
+        const occupied = bookmarks.some((b) => b.slot === lastIndex);
+        if (occupied) {
+          showToast('Das letzte Feld ist noch belegt. Bitte erst leeren oder verschieben.', 'error');
+          return;
+        }
+        slotCount -= 1;
+        await dbSetSetting('slotCount', slotCount);
+        renderBookmarks();
+        showToast(`Letztes leeres Feld entfernt (${slotCount} Felder).`, 'info');
+      }
+
+      function renderColorPicker() {
+        el.colorPickerRow.innerHTML = '';
+        ACCENT_COLORS.forEach((color) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = color;
+          btn.className = 'w-6 h-6 rounded-full border border-slate-600/60 transition-transform hover:scale-110 focus:outline-none cursor-pointer';
+          btn.style.backgroundColor = color;
+          btn.dataset.color = color;
+          btn.addEventListener('click', () => {
+            setFallbackColor(color);
+          });
+          el.colorPickerRow.appendChild(btn);
+        });
+      }
+
+      function setFallbackColor(rawColor, { updateHexInput = true } = {}) {
+        const hexUpper = parseHexColor(rawColor) || DEFAULT_FALLBACK_COLOR.toUpperCase();
+        const hexLower = hexUpper.toLowerCase();
+        const title = (el.bookmarkTitleInput.value || 'A').trim().charAt(0).toUpperCase() || 'A';
+
+        el.bookmarkColorInput.value = hexLower;
+        el.bookmarkColorPicker.value = hexLower;
+        if (updateHexInput) {
+          el.bookmarkHexInput.value = hexUpper;
+        }
+        el.bookmarkHexInput.classList.remove('is-invalid');
+
+        el.fallbackPreviewBadge.style.backgroundColor = hexLower;
+        el.fallbackPreviewBadge.style.color = getContrastTextColor(hexLower);
+        el.fallbackPreviewBadge.textContent = title;
+
+        el.colorPickerRow.querySelectorAll('button').forEach((btn) => {
+          if (btn.dataset.color.toLowerCase() === hexLower) {
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#38bdf8]', 'ring-offset-[#1e293b]', 'scale-110');
+          } else {
+            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#38bdf8]', 'ring-offset-[#1e293b]', 'scale-110');
+          }
+        });
+      }
+
+      function openBookmarkModal(bookmark = null, suggestedSlot = null) {
+        if (bookmark) {
+          el.bookmarkModalTitle.textContent = 'Lesezeichen bearbeiten';
+          el.bookmarkIdInput.value = bookmark.id;
+          el.bookmarkTitleInput.value = bookmark.title;
+          el.bookmarkUrlInput.value = bookmark.url;
+          el.bookmarkSlotInput.value = String((bookmark.slot ?? 0) + 1);
+          el.bookmarkIconInput.value = bookmark.iconUrl || '';
+          setFallbackColor(bookmark.color || bookmark.fallbackColor || DEFAULT_FALLBACK_COLOR);
+        } else {
+          const targetSlot = suggestedSlot !== null ? suggestedSlot : findFirstFreeSlot();
+          el.bookmarkModalTitle.textContent = 'Neues Lesezeichen';
+          el.bookmarkIdInput.value = '';
+          el.bookmarkTitleInput.value = '';
+          el.bookmarkUrlInput.value = '';
+          el.bookmarkSlotInput.value = String(targetSlot + 1);
+          el.bookmarkIconInput.value = '';
+          setFallbackColor(ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)]);
+        }
+        el.bookmarkModal.classList.remove('hidden');
+        el.bookmarkModal.classList.add('flex');
+        setTimeout(() => el.bookmarkTitleInput.focus(), 50);
+      }
+
+      function closeBookmarkModal() {
+        el.bookmarkModal.classList.add('hidden');
+        el.bookmarkModal.classList.remove('flex');
+      }
+
+      async function handleBookmarkFormSubmit(e) {
+        e.preventDefault();
+        const id = el.bookmarkIdInput.value || generateId();
+        const title = el.bookmarkTitleInput.value.trim();
+        const url = normalizeUrl(el.bookmarkUrlInput.value);
+        const desiredSlot = Math.max(0, (parseInt(el.bookmarkSlotInput.value, 10) || 1) - 1);
+        const iconUrl = el.bookmarkIconInput.value.trim();
+        const color = sanitizeHexColor(el.bookmarkColorInput.value, DEFAULT_FALLBACK_COLOR);
+
+        if (!title || !url) {
+          showToast('Bitte Titel und URL eingeben.', 'error');
+          return;
+        }
+
+        if (desiredSlot + 1 > slotCount) {
+          slotCount = desiredSlot + 1;
+          await dbSetSetting('slotCount', slotCount);
+        }
+
+        const existingIndex = bookmarks.findIndex((b) => b.id === id);
+        const occupant = bookmarks.find((b) => b.slot === desiredSlot && b.id !== id);
+
+        if (existingIndex !== -1) {
+          const oldSlot = bookmarks[existingIndex].slot;
+          if (occupant) {
+            occupant.slot = oldSlot;
+            occupant.order = oldSlot;
+            await dbPutBookmark(occupant);
+          }
+          const updated = { ...bookmarks[existingIndex], title, url, iconUrl, color, slot: desiredSlot, order: desiredSlot };
+          bookmarks[existingIndex] = updated;
+          await dbPutBookmark(updated);
+          showToast('Lesezeichen aktualisiert.', 'success');
+        } else {
+          if (occupant) {
+            const freeSlot = findFirstFreeSlot();
+            if (freeSlot + 1 > slotCount) {
+              slotCount = freeSlot + 1;
+              await dbSetSetting('slotCount', slotCount);
+            }
+            occupant.slot = freeSlot;
+            occupant.order = freeSlot;
+            await dbPutBookmark(occupant);
+          }
+          const created = { id, title, url, iconUrl, color, slot: desiredSlot, order: desiredSlot };
+          bookmarks.push(created);
+          await dbPutBookmark(created);
+          showToast('Lesezeichen gespeichert.', 'success');
+        }
+
+        closeBookmarkModal();
+        renderBookmarks();
+      }
+
+      async function handleDeleteBookmark(bm) {
+        const confirmed = await openConfirmModal({
+          title: 'Lesezeichen löschen',
+          message: `Möchtest du „${bm.title}“ wirklich entfernen?`,
+          okText: 'Löschen',
+        });
+        if (!confirmed) return;
+
+        await dbDeleteBookmark(bm.id);
+        bookmarks = bookmarks.filter((b) => b.id !== bm.id);
+        renderBookmarks();
+        showToast('Lesezeichen gelöscht.', 'info');
+      }
+
+      async function handleDeleteAllBookmarks() {
+        if (bookmarks.length === 0) return;
+        const confirmed = await openConfirmModal({
+          title: 'Alle Lesezeichen löschen',
+          message: `Sollen wirklich alle ${bookmarks.length} Lesezeichen im Thema „${themeLabel}“ unwiderruflich gelöscht werden?`,
+          okText: 'Alle löschen',
+        });
+        if (!confirmed) return;
+
+        bookmarks = [];
+        await dbReplaceAllBookmarks([]);
+        renderBookmarks();
+        showToast('Alle Lesezeichen wurden gelöscht.', 'info');
+      }
+
+      /* =====================================================================
+         9. JSON IMPORT & EXPORT (THEMEN-SPEZIFISCH & ABWÄRTSKOMPATIBEL)
+      ===================================================================== */
+      function handleExportJson() {
+        const payload = {
+          version: 3,
+          theme: themeKey,
+          themeLabel,
+          exportedAt: new Date().toISOString(),
+          greeting: greetingTextValue,
+          hideEmpty: hideEmptySlots,
+          slotCount,
+          rssUrl: currentFeed.url,
+          feed: currentFeed,
+          bookmarks: bookmarks.map(({ id, title, url, iconUrl, color, slot, order }) => ({
+            id,
+            title,
+            url,
+            iconUrl: iconUrl || '',
+            color: sanitizeHexColor(color, DEFAULT_FALLBACK_COLOR),
+            slot: typeof slot === 'number' ? slot : (order ?? 0),
+            order: typeof slot === 'number' ? slot : (order ?? 0),
+          })),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `startseite-backup-${themeKey}-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Backup für „${themeLabel}“ heruntergeladen.`, 'success');
+      }
+
+      function handleImportFileSelected(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const rawList = Array.isArray(parsed) ? parsed : parsed.bookmarks;
+            if (!Array.isArray(rawList)) {
+              throw new Error('Ungültiges Format');
+            }
+
+            // Warnung über Custom-Modal, falls das Backup zu einem anderen Thema gehört
+            if (parsed.theme && parsed.theme !== themeKey) {
+              const fileThemeName = parsed.themeLabel || parsed.theme;
+              const proceed = await openConfirmModal({
+                title: 'Anderes Thema erkannt',
+                message: `Dieses Backup gehört zum Thema „${fileThemeName}“, du befindest dich aber gerade in „${themeLabel}“. Trotzdem in dieses Thema importieren?`,
+                okText: 'Trotzdem importieren',
+              });
+              if (!proceed) return;
+            }
+
+            const cleaned = rawList
+              .filter((item) => item && item.title && item.url)
+              .map((item, idx) => ({
+                id: item.id || generateId(),
+                title: String(item.title).trim(),
+                url: normalizeUrl(String(item.url)),
+                iconUrl: item.iconUrl ? String(item.iconUrl).trim() : '',
+                color: sanitizeHexColor(item.color || item.fallbackColor, ACCENT_COLORS[idx % ACCENT_COLORS.length]),
+                slot: typeof item.slot === 'number' ? item.slot : (typeof item.order === 'number' ? item.order : idx),
+                order: typeof item.slot === 'number' ? item.slot : (typeof item.order === 'number' ? item.order : idx),
+              }));
+
+            if (cleaned.length === 0) {
+              showToast('Keine gültigen Lesezeichen in der Datei gefunden.', 'error');
+              return;
+            }
+
+            const importedFeed = parsed.feed?.url
+              ? parsed.feed
+              : (parsed.rssUrl ? { name: extractDomain(parsed.rssUrl), url: parsed.rssUrl } : null);
+
+            pendingImportData = {
+              bookmarks: cleaned,
+              slotCount: Number(parsed.slotCount) || null,
+              greeting: typeof parsed.greeting === 'string' ? parsed.greeting : null,
+              hideEmpty: typeof parsed.hideEmpty === 'boolean' ? parsed.hideEmpty : null,
+              feed: importedFeed,
+            };
+
+            el.importSummaryText.textContent = `Es wurden ${cleaned.length} Lesezeichen gefunden. Möchtest du deinen aktuellen Stand in „${themeLabel}“ komplett ersetzen oder die neuen Lesezeichen zusammenführen?`;
+            el.importModal.classList.remove('hidden');
+            el.importModal.classList.add('flex');
+          } catch {
+            showToast('Die JSON-Datei konnte nicht gelesen werden.', 'error');
+          } finally {
+            el.importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      async function finalizeImport(mode) {
+        if (!pendingImportData) return;
+
+        if (mode === 'replace') {
+          bookmarks = normalizeBookmarkSlots(pendingImportData.bookmarks);
+          const maxSlot = bookmarks.reduce((m, b) => Math.max(m, b.slot), -1);
+          slotCount = Math.max(DEFAULT_SLOT_COUNT, pendingImportData.slotCount || DEFAULT_SLOT_COUNT, maxSlot + 1);
+          await dbSetSetting('slotCount', slotCount);
+
+          if (pendingImportData.greeting !== null) {
+            greetingTextValue = pendingImportData.greeting;
+            el.greetingInput.value = greetingTextValue;
+            updateGreetingUI();
+            await dbSetSetting('greeting', greetingTextValue);
+          }
+
+          if (pendingImportData.hideEmpty !== null) {
+            hideEmptySlots = pendingImportData.hideEmpty;
+            el.hideEmptySlotsToggle.checked = hideEmptySlots;
+            await dbSetSetting('hideEmptySlots', hideEmptySlots);
+          }
+
+          if (pendingImportData.feed) {
+            currentFeed = pendingImportData.feed;
+            await dbSetSetting('feed', currentFeed);
+            loadNewsFeed();
+          }
+        } else {
+          const existingUrls = new Set(bookmarks.map((b) => b.url));
+          const usedSlots = new Set(bookmarks.map((b) => b.slot));
+          let nextFree = 0;
+
+          const additions = pendingImportData.bookmarks
+            .filter((b) => !existingUrls.has(b.url))
+            .map((b) => {
+              while (usedSlots.has(nextFree)) nextFree += 1;
+              usedSlots.add(nextFree);
+              return { ...b, id: generateId(), slot: nextFree, order: nextFree };
+            });
+
+          bookmarks = [...bookmarks, ...additions];
+          const maxSlot = bookmarks.reduce((m, b) => Math.max(m, b.slot), -1);
+          slotCount = Math.max(DEFAULT_SLOT_COUNT, slotCount, pendingImportData.slotCount || DEFAULT_SLOT_COUNT, maxSlot + 1);
+          await dbSetSetting('slotCount', slotCount);
+        }
+
+        await dbReplaceAllBookmarks(bookmarks);
+        pendingImportData = null;
+        el.importModal.classList.add('hidden');
+        el.importModal.classList.remove('flex');
+        renderBookmarks();
+        showToast(mode === 'replace' ? 'Backup vollständig importiert.' : 'Lesezeichen zusammengeführt.', 'success');
+      }
+
+      /* =====================================================================
+         10. NEWSFEED (Multi-Proxy-Fallback: rss2json -> XML-Proxy + DOMParser)
+      ===================================================================== */
+      function renderNewsSkeleton() {
+        el.newsGrid.innerHTML = Array.from({ length: 6 })
+          .map(
+            () => `
+          <div class="rounded-2xl bg-[#1e293b] border border-slate-800 p-4 space-y-3 animate-pulse">
+            <div class="h-3 w-24 bg-slate-700 rounded"></div>
+            <div class="h-4 w-full bg-slate-700 rounded"></div>
+            <div class="h-4 w-3/4 bg-slate-700 rounded"></div>
+            <div class="h-3 w-full bg-slate-800 rounded"></div>
+          </div>`
+          )
+          .join('');
+      }
+
+      function renderNewsCards(items) {
+        el.newsGrid.innerHTML = '';
+        items.slice(0, 9).forEach((item) => {
+          const card = document.createElement('a');
+          card.href = item.link || '#';
+          card.target = '_self';
+          card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
+
+          const cleanDesc = stripHtml(item.description || '').slice(0, 140);
+          const dateLabel = formatRelativeDate(item.pubDate);
+
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span class="font-medium text-[#38bdf8] truncate">${escapeHtml(item.source || currentFeed.name)}</span>
+                <span class="shrink-0">${escapeHtml(dateLabel)}</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-100 group-hover:text-[#38bdf8] transition-colors leading-snug line-clamp-2">
+                ${escapeHtml(item.title)}
+              </h3>
+              ${cleanDesc ? `<p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(cleanDesc)}${cleanDesc.length >= 140 ? '…' : ''}</p>` : ''}
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-[#38bdf8] transition-colors">
+              Weiterlesen →
+            </div>
+          `;
+          el.newsGrid.appendChild(card);
+        });
+      }
+
+      function parseFeedXml(xmlText, sourceName) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        if (doc.querySelector('parsererror')) {
+          throw new Error('XML-Parserfehler');
+        }
+
+        const rssItems = [...doc.querySelectorAll('item')];
+        if (rssItems.length > 0) {
+          return rssItems.map((node) => {
+            const linkEl = node.querySelector('link');
+            const link = (linkEl?.textContent || '').trim();
+            return {
+              title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
+              link,
+              pubDate: (node.querySelector('pubDate')?.textContent || '').trim(),
+              description: (node.querySelector('description')?.textContent || '').trim(),
+              source: sourceName,
+            };
+          });
+        }
+
+        const atomEntries = [...doc.querySelectorAll('entry')];
+        return atomEntries.map((node) => {
+          const linkNode = node.querySelector('link[href]') || node.querySelector('link');
+          const link = (linkNode?.getAttribute('href') || linkNode?.textContent || '').trim();
+          return {
+            title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
+            link,
+            pubDate: (node.querySelector('updated')?.textContent || node.querySelector('published')?.textContent || '').trim(),
+            description: (node.querySelector('summary')?.textContent || node.querySelector('content')?.textContent || '').trim(),
+            source: sourceName,
+          };
+        });
+      }
+
+      async function fetchViaRss2Json(feedUrl, sourceName) {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error('rss2json HTTP ' + res.status);
+        const data = await res.json();
+        if (data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error('rss2json leer');
+        }
+        return data.items.map((item) => ({
+          title: item.title,
+          link: item.link,
+          pubDate: item.pubDate,
+          description: item.description,
+          source: sourceName,
+        }));
+      }
+
+      async function fetchViaXmlProxy(proxyBuilder, feedUrl, sourceName) {
+        const res = await fetch(proxyBuilder(feedUrl));
+        if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
+        const xmlText = await res.text();
+        const items = parseFeedXml(xmlText, sourceName);
+        if (!items.length) throw new Error('Keine Einträge im XML');
+        return items;
+      }
+
+      async function loadNewsFeed() {
+        el.activeFeedLabel.textContent = `Quelle: ${currentFeed.name} (${extractDomain(currentFeed.url)})`;
+        el.refreshFeedIcon.classList.add('animate-spin');
+        renderNewsSkeleton();
+
+        const resolvers = [
+          () => fetchViaRss2Json(currentFeed.url, currentFeed.name),
+          () => fetchViaXmlProxy((u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, currentFeed.url, currentFeed.name),
+          () => fetchViaXmlProxy((u) => `https://corsproxy.io/?${encodeURIComponent(u)}`, currentFeed.url, currentFeed.name),
+        ];
+
+        for (const resolveFeed of resolvers) {
+          try {
+            const items = await resolveFeed();
+            if (Array.isArray(items) && items.length > 0) {
+              renderNewsCards(items);
+              el.refreshFeedIcon.classList.remove('animate-spin');
+              return;
+            }
+          } catch {
+            // Nächsten Proxy in der Fallback-Kette versuchen
+          }
+        }
+
+        renderNewsCards(FALLBACK_NEWS);
+        el.refreshFeedIcon.classList.remove('animate-spin');
+      }
+
+      function openFeedModal() {
+        el.feedNameInput.value = currentFeed.name;
+        el.feedUrlInput.value = currentFeed.url;
+        el.feedModal.classList.remove('hidden');
+        el.feedModal.classList.add('flex');
+      }
+
+      function closeFeedModal() {
+        el.feedModal.classList.add('hidden');
+        el.feedModal.classList.remove('flex');
+      }
+
+      /* =====================================================================
+         11. EVENT-LISTENER & INITIALISIERUNG
+      ===================================================================== */
+      function bindEvents() {
+        el.editModeToggleBtn.addEventListener('click', () => setEditMode(!isEditMode));
+        el.doneEditingBtn.addEventListener('click', () => setEditMode(false));
+
+        el.greetingInput.addEventListener('input', async (e) => {
+          greetingTextValue = e.target.value;
+          updateGreetingUI();
+          await dbSetSetting('greeting', greetingTextValue);
+        });
+
+        el.clearGreetingBtn.addEventListener('click', async () => {
+          greetingTextValue = '';
+          el.greetingInput.value = '';
+          updateGreetingUI();
+          await dbSetSetting('greeting', '');
+          showToast('Begrüßung ausgeblendet.', 'info');
+        });
+
+        el.hideEmptySlotsToggle.addEventListener('change', async (e) => {
+          hideEmptySlots = e.target.checked;
+          await dbSetSetting('hideEmptySlots', hideEmptySlots);
+          renderBookmarks();
+        });
+
+        el.bookmarkColorPicker.addEventListener('input', (e) => {
+          setFallbackColor(e.target.value, { updateHexInput: true });
+        });
+
+        el.bookmarkHexInput.addEventListener('input', (e) => {
+          const parsed = parseHexColor(e.target.value);
+          if (parsed) {
+            setFallbackColor(parsed, { updateHexInput: false });
+          } else {
+            el.bookmarkHexInput.classList.add('is-invalid');
+          }
+        });
+
+        el.bookmarkHexInput.addEventListener('blur', (e) => {
+          const parsed = parseHexColor(e.target.value);
+          if (parsed) {
+            setFallbackColor(parsed, { updateHexInput: true });
+          } else {
+            setFallbackColor(el.bookmarkColorInput.value, { updateHexInput: true });
+          }
+        });
+
+        el.bookmarkTitleInput.addEventListener('input', () => {
+          const title = (el.bookmarkTitleInput.value || 'A').trim().charAt(0).toUpperCase() || 'A';
+          el.fallbackPreviewBadge.textContent = title;
+        });
+
+        el.addBookmarkBtn.addEventListener('click', () => openBookmarkModal(null));
+        el.addSlotBtn.addEventListener('click', handleAddSlot);
+        el.removeSlotBtn.addEventListener('click', handleRemoveLastSlot);
+        el.closeBookmarkModalBtn.addEventListener('click', closeBookmarkModal);
+        el.cancelBookmarkModalBtn.addEventListener('click', closeBookmarkModal);
+        el.bookmarkForm.addEventListener('submit', handleBookmarkFormSubmit);
+
+        el.exportJsonBtn.addEventListener('click', handleExportJson);
+        el.importJsonBtn.addEventListener('click', () => el.importFileInput.click());
+        el.importFileInput.addEventListener('change', handleImportFileSelected);
+        el.importCancelBtn.addEventListener('click', () => {
+          pendingImportData = null;
+          el.importModal.classList.add('hidden');
+          el.importModal.classList.remove('flex');
+        });
+        el.importMergeBtn.addEventListener('click', () => finalizeImport('merge'));
+        el.importReplaceBtn.addEventListener('click', () => finalizeImport('replace'));
+
+        el.deleteAllBtn.addEventListener('click', handleDeleteAllBookmarks);
+
+        el.refreshFeedBtn.addEventListener('click', loadNewsFeed);
+        el.configureFeedBtn.addEventListener('click', openFeedModal);
+        el.closeFeedModalBtn.addEventListener('click', closeFeedModal);
+        el.cancelFeedModalBtn.addEventListener('click', closeFeedModal);
+
+        document.querySelectorAll('.quick-feed-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            currentFeed = { name: btn.dataset.quickName, url: btn.dataset.quickUrl };
+            await dbSetSetting('feed', currentFeed);
+            loadNewsFeed();
+          });
+        });
+
+        document.querySelectorAll('.feed-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.feedNameInput.value = btn.dataset.presetName;
+            el.feedUrlInput.value = btn.dataset.presetUrl;
+          });
+        });
+
+        el.feedForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          currentFeed = {
+            name: el.feedNameInput.value.trim(),
+            url: el.feedUrlInput.value.trim(),
+          };
+          await dbSetSetting('feed', currentFeed);
+          closeFeedModal();
+          showToast(`RSS-Feed auf „${currentFeed.name}“ geändert.`, 'success');
+          loadNewsFeed();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeBookmarkModal();
+            closeFeedModal();
+            el.importModal.classList.add('hidden');
+            el.importModal.classList.remove('flex');
+          }
+        });
+      }
+
+      async function init() {
+        updateClock();
+        setInterval(updateClock, 15000);
+        renderColorPicker();
+        bindEvents();
+
+        // Themen-Badges anzeigen
+        el.activeThemeDbBadge.textContent = `DB: ${themeKey}`;
+        if (themeKey !== 'default') {
+          el.headerThemeBadge.textContent = themeLabel;
+          el.headerThemeBadge.classList.remove('hidden');
+        }
+
+        try {
+          db = await openDatabase();
+
+          // Begrüßung laden: null bedeutet "noch nie gespeichert" -> Theme-Standard verwenden.
+          // Leerer String "" bedeutet "vom Benutzer bewusst gelöscht" -> ausgeblendet lassen.
+          const savedGreeting = await dbGetSetting('greeting', null);
+          greetingTextValue = savedGreeting === null ? activePreset.greeting : savedGreeting;
+          el.greetingInput.value = greetingTextValue;
+          updateGreetingUI();
+
+          hideEmptySlots = Boolean(await dbGetSetting('hideEmptySlots', false));
+          el.hideEmptySlotsToggle.checked = hideEmptySlots;
+
+          const savedFeed = await dbGetSetting('feed', activePreset.feed);
+          if (savedFeed && savedFeed.url) {
+            currentFeed = savedFeed;
+          }
+
+          let loadedBookmarks = await dbGetAllBookmarks();
+          if (loadedBookmarks.length === 0) {
+            const initialized = await dbGetSetting('initialized', false);
+            if (!initialized) {
+              loadedBookmarks = activePreset.bookmarks.map((bm, idx) => ({
+                id: generateId(),
+                title: bm.title,
+                url: bm.url,
+                iconUrl: '',
+                color: bm.color,
+                slot: idx,
+                order: idx,
+              }));
+              if (loadedBookmarks.length > 0) {
+                await dbReplaceAllBookmarks(loadedBookmarks);
+              }
+              await dbSetSetting('initialized', true);
+            }
+          }
+
+          bookmarks = normalizeBookmarkSlots(loadedBookmarks);
+
+          const savedSlotCount = Number(await dbGetSetting('slotCount', DEFAULT_SLOT_COUNT));
+          const maxOccupiedIndex = bookmarks.reduce((max, bm) => Math.max(max, bm.slot ?? -1), -1);
+          slotCount = Math.max(DEFAULT_SLOT_COUNT, savedSlotCount, maxOccupiedIndex + 1);
+          await dbSetSetting('slotCount', slotCount);
+
+          renderBookmarks();
+          loadNewsFeed();
+        } catch (err) {
+          console.error('Fehler beim Initialisieren von IndexedDB:', err);
+          showToast('IndexedDB konnte nicht geöffnet werden.', 'error');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

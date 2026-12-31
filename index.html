@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Startseite – Lesezeichen &amp; Nachrichten</title>
+  <title>Startseite</title>
   <!-- Individuelles SVG-Favicon als Data-URI (4x6-Raster-Look mit News-Feed-Akzent) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23162238'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='116' height='116' rx='26' fill='url(%23bg)' stroke='%2327364f' stroke-width='2'/%3E%3Cg fill='%2364748b' opacity='0.85'%3E%3Crect x='20' y='20' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='43' y='20' width='18' height='10' rx='3'/%3E%3Crect x='66' y='20' width='18' height='10' rx='3'/%3E%3Crect x='89' y='20' width='19' height='10' rx='3'/%3E%3Crect x='20' y='34' width='18' height='10' rx='3'/%3E%3Crect x='43' y='34' width='18' height='10' rx='3' fill='url(%23ac)' opacity='1'/%3E%3Crect x='66' y='34' width='18' height='10' rx='3'/%3E%3Crect x='89' y='34' width='19' height='10' rx='3'/%3E%3Crect x='20' y='48' width='18' height='10' rx='3'/%3E%3Crect x='43' y='48' width='18' height='10' rx='3'/%3E%3Crect x='66' y='48' width='18' height='10' rx='3'/%3E%3Crect x='89' y='48' width='19' height='10' rx='3'/%3E%3C/g%3E%3Cline x1='20' y1='68' x2='108' y2='68' stroke='%23334155' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='20' y='78' width='62' height='7' rx='3.5' fill='%23e2e8f0' opacity='0.9'/%3E%3Crect x='20' y='91' width='44' height='6' rx='3' fill='%2364748b' opacity='0.7'/%3E%3Crect x='20' y='103' width='54' height='6' rx='3' fill='%23475569' opacity='0.7'/%3E%3Cg transform='translate(88,82)'%3E%3Ccircle cx='14' cy='14' r='14' fill='url(%23ac)'/%3E%3Ccircle cx='9.5' cy='18.5' r='2.2' fill='%230b1220'/%3E%3Cpath d='M9.5 13.5 A5 5 0 0 1 14.5 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9.5 9 A9.5 9.5 0 0 1 19 18.5' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
 
@@ -130,8 +130,12 @@
         </div>
       </div>
 
-      <!-- Rechte Ecke: Bearbeiten / Einstellungen Toggle (Zahnrad) -->
+      <!-- Rechte Ecke: Theme-Badge (nur bei benutzerdefiniertem Thema) & Bearbeiten Toggle (Zahnrad) -->
       <div class="flex items-center gap-2">
+        <span
+          id="headerThemeBadge"
+          class="hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 select-none"
+        ></span>
         <button
           id="editModeToggleBtn"
           type="button"
@@ -149,11 +153,11 @@
   </header>
 
   <!-- Hauptinhalt -->
-  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-20 space-y-6 transition-all duration-200">
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-10 transition-all duration-200">
 
-    <!-- Anpassbare Begrüßung (wird komplett ausgeblendet, wenn leer) -->
-    <section id="greetingSection" class="hidden pt-4 pb-2 text-center select-none animate-fade-in-up">
-      <h1 id="greetingText" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100"></h1>
+    <!-- Anpassbare Begrüßung (Standard: "Startseite" bzw. PAGE_THEME; wird ausgeblendet, wenn bewusst geleert) -->
+    <section id="greetingSection" class="pt-4 pb-2 text-center select-none animate-fade-in-up">
+      <h1 id="greetingText" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">Startseite</h1>
     </section>
 
     <!-- Aktionsleiste für den Bearbeiten-Modus (standardmäßig komplett ausgeblendet) -->
@@ -162,12 +166,13 @@
       class="hidden animate-fade-in-up rounded-2xl bg-[#1e293b] border border-slate-700/80 shadow-lg p-4 space-y-4"
       aria-label="Bearbeitungsleiste"
     >
-      <!-- Obere Zeile: Status & Hauptaktionen -->
+      <!-- Obere Zeile: Status, aktives Thema & Hauptaktionen -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
           <span class="text-sm font-semibold text-slate-100">Bearbeiten-Modus aktiv</span>
           <span id="slotStatsBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#0f172a]/80 border border-slate-700 text-slate-300">0 / 24 belegt</span>
+          <span id="activeThemeDbBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 font-mono">DB: default</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -216,13 +221,13 @@
           <input
             id="greetingInput"
             type="text"
-            placeholder="z. B. Willkommen zurück (leer = ausblenden)"
+            placeholder="z. B. Startseite (leer = ausblenden)"
             class="w-full px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
           <button
             id="clearGreetingBtn"
             type="button"
-            title="Begrüßung löschen"
+            title="Begrüßung löschen (ausblenden)"
             class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-colors cursor-pointer shrink-0"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -301,7 +306,7 @@
       </div>
 
       <p class="text-[11px] text-slate-400">
-        Tipp: Kacheln lassen sich per Drag &amp; Drop auf andere Slots (auch leere) ziehen oder mit den Pfeiltasten links/rechts umsortieren. Alle Daten werden lokal in IndexedDB gespeichert.
+        Tipp: Jedes Thema (<code class="text-slate-300">PAGE_THEME</code>) speichert seine Lesezeichen und Einstellungen in einer eigenen IndexedDB. Export und Import sind automatisch auf das aktuelle Thema bezogen.
       </p>
     </section>
 
@@ -361,7 +366,7 @@
         </svg>
         <p class="text-xs leading-relaxed text-slate-400">
           <strong class="font-medium text-slate-300">Hinweis zu Chrome Discover &amp; GitHub Pages:</strong>
-          Da statische Seiten keinen eigenen Server-Proxy mitbringen und Chrome den internen Discover-Feed blockiert, nutzt der Reader eine Multi-Proxy-Fallback-Kette (rss2json → allorigins XML + DOMParser). Manche Feeds (z. B. behördliche Server) können Proxys dennoch ablehnen.
+          Da statische Seiten keinen eigenen Server-Proxy mitbringen und Chrome den internen Discover-Feed blockiert, nutzt der Reader eine Multi-Proxy-Fallback-Kette (rss2json → allorigins XML + DOMParser → corsproxy.io). Manche Feeds können Proxys dennoch ablehnen.
         </p>
       </div>
 
@@ -394,7 +399,7 @@
             id="bookmarkTitleInput"
             type="text"
             required
-            placeholder="z. B. YouTube"
+            placeholder="z. B. MakerWorld"
             class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
         </div>
@@ -405,7 +410,7 @@
             id="bookmarkUrlInput"
             type="text"
             required
-            placeholder="https://www.youtube.com"
+            placeholder="https://makerworld.com"
             class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
           />
           <p class="mt-1 text-[11px] text-slate-400">https:// wird automatisch ergänzt, falls es fehlt.</p>
@@ -579,7 +584,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Benutzerdefinierte Bestätigung (statt alert/confirm) -->
+  <!-- MODAL: Benutzerdefinierte Bestätigung -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0b1220]/80 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl bg-[#1e293b] border border-slate-700 shadow-2xl overflow-hidden animate-fade-in-up">
       <div class="p-5 space-y-2.5">
@@ -591,7 +596,7 @@
           Abbrechen
         </button>
         <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-500 text-white shadow-sm cursor-pointer">
-          Löschen
+          Bestätigen
         </button>
       </div>
     </div>
@@ -605,9 +610,34 @@
       'use strict';
 
       /* =====================================================================
-         1. KONFIGURATION & KONSTANTEN
+         THEMEN-KONFIGURATION (HIER ANPASSEN FÜR UNTERSEITEN)
+         ---------------------------------------------------------------------
+         Dupliziere diese HTML-Datei einfach unter einem eigenen Namen, z. B.:
+         - index.html    -> PAGE_THEME = ""            (Standard: "Startseite")
+         - 3dprint.html  -> PAGE_THEME = "3D-Print"    (eigene DB + 3D-Presets)
+         - social.html   -> PAGE_THEME = "SocialMedia" (eigene DB + Social-Presets)
+         - homelab.html  -> PAGE_THEME = "Homelab"     (eigene leere DB)
+
+         Maßgeblich ist allein der Wert von PAGE_THEME; der Dateiname dient
+         nur deiner eigenen Übersicht. Jedes Thema erhält automatisch eine
+         komplett isolierte IndexedDB sowie eigene JSON-Backups.
       ===================================================================== */
-      const DB_NAME = 'ChromeNewTabDB';
+      const PAGE_THEME = ""; // Leer lassen für "Startseite", oder z.B. "3D-Print", "SocialMedia"
+
+      // Normalisiert PAGE_THEME zu einem sicheren Schlüssel (z.B. "3D-Print" -> "3d-print")
+      const themeKey = PAGE_THEME
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'default';
+
+      // Lesbarer Themen-Name für Standard-Begrüßung, Seitentitel & Export
+      const themeLabel = PAGE_THEME.trim() || 'Startseite';
+
+      /* =====================================================================
+         1. KONFIGURATION, DATENBANK & THEMEN-PRESETS
+      ===================================================================== */
+      const DB_NAME = `NewTabDashboard_${themeKey}`;
       const DB_VERSION = 1;
       const STORE_BOOKMARKS = 'bookmarks';
       const STORE_SETTINGS = 'settings';
@@ -628,59 +658,104 @@
         '#64748b', // Slate
       ];
 
-      // 24 sinnvolle Start-Lesezeichen beim allerersten Öffnen
-      const DEFAULT_BOOKMARKS = [
-        { title: 'Google', url: 'https://www.google.de', color: '#3b82f6' },
-        { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
-        { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
-        { title: 'Google Drive', url: 'https://drive.google.com', color: '#10b981' },
-        { title: 'Google Maps', url: 'https://maps.google.de', color: '#22c55e' },
-        { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#38bdf8' },
-        { title: 'Heise Online', url: 'https://www.heise.de', color: '#f97316' },
-        { title: 'Golem.de', url: 'https://www.golem.de', color: '#06b6d4' },
-        { title: 'Wikipedia', url: 'https://de.wikipedia.org', color: '#64748b' },
-        { title: 'GitHub', url: 'https://github.com', color: '#475569' },
-        { title: 'ChatGPT', url: 'https://chatgpt.com', color: '#10b981' },
-        { title: 'Gemini', url: 'https://gemini.google.com', color: '#6366f1' },
-        { title: 'Amazon', url: 'https://www.amazon.de', color: '#f59e0b' },
-        { title: 'eBay', url: 'https://www.ebay.de', color: '#3b82f6' },
-        { title: 'Kleinanzeigen', url: 'https://www.kleinanzeigen.de', color: '#84cc16' },
-        { title: 'PayPal', url: 'https://www.paypal.com/de', color: '#2563eb' },
-        { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
-        { title: 'X / Twitter', url: 'https://x.com', color: '#475569' },
-        { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
-        { title: 'Spotify', url: 'https://open.spotify.com', color: '#22c55e' },
-        { title: 'Netflix', url: 'https://www.netflix.com', color: '#dc2626' },
-        { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
-        { title: 'DeepL', url: 'https://www.deepl.com/de/translator', color: '#0284c7' },
-        { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#38bdf8' },
-      ];
+      // Themen-spezifische Presets (Begrüßung, RSS-Feed & Start-Lesezeichen)
+      const THEME_PRESETS = {
+        default: {
+          greeting: 'Startseite',
+          feed: {
+            name: 'Tagesschau',
+            url: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
+          },
+          bookmarks: [
+            { title: 'Google', url: 'https://www.google.de', color: '#3b82f6' },
+            { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
+            { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
+            { title: 'Google Drive', url: 'https://drive.google.com', color: '#10b981' },
+            { title: 'Google Maps', url: 'https://maps.google.de', color: '#22c55e' },
+            { title: 'Tagesschau', url: 'https://www.tagesschau.de', color: '#38bdf8' },
+            { title: 'Heise Online', url: 'https://www.heise.de', color: '#f97316' },
+            { title: 'Golem.de', url: 'https://www.golem.de', color: '#06b6d4' },
+            { title: 'Wikipedia', url: 'https://de.wikipedia.org', color: '#64748b' },
+            { title: 'GitHub', url: 'https://github.com', color: '#475569' },
+            { title: 'ChatGPT', url: 'https://chatgpt.com', color: '#10b981' },
+            { title: 'Gemini', url: 'https://gemini.google.com', color: '#6366f1' },
+            { title: 'Amazon', url: 'https://www.amazon.de', color: '#f59e0b' },
+            { title: 'eBay', url: 'https://www.ebay.de', color: '#3b82f6' },
+            { title: 'Kleinanzeigen', url: 'https://www.kleinanzeigen.de', color: '#84cc16' },
+            { title: 'PayPal', url: 'https://www.paypal.com/de', color: '#2563eb' },
+            { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
+            { title: 'X / Twitter', url: 'https://x.com', color: '#475569' },
+            { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
+            { title: 'Spotify', url: 'https://open.spotify.com', color: '#22c55e' },
+            { title: 'Netflix', url: 'https://www.netflix.com', color: '#dc2626' },
+            { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
+            { title: 'DeepL', url: 'https://www.deepl.com/de/translator', color: '#0284c7' },
+            { title: 'WetterOnline', url: 'https://www.wetteronline.de', color: '#38bdf8' },
+          ],
+        },
+        '3d-print': {
+          greeting: '3D-Print',
+          feed: {
+            name: 'Heise Online',
+            url: 'https://www.heise.de/rss/heise-atom.xml',
+          },
+          bookmarks: [
+            { title: 'MakerWorld', url: 'https://makerworld.com', color: '#10b981' },
+            { title: 'Tinkercad', url: 'https://www.tinkercad.com', color: '#3b82f6' },
+            { title: 'Thingiverse', url: 'https://www.thingiverse.com', color: '#0284c7' },
+            { title: 'Printables', url: 'https://www.printables.com', color: '#f97316' },
+            { title: 'Cults3D', url: 'https://cults3d.com', color: '#8b5cf6' },
+            { title: 'Thangs', url: 'https://thangs.com', color: '#6366f1' },
+            { title: 'Anycubic', url: 'https://www.anycubic.com', color: '#0ea5e9' },
+            { title: 'Yeggi', url: 'https://www.yeggi.com', color: '#eab308' },
+          ],
+        },
+        socialmedia: {
+          greeting: 'SocialMedia',
+          feed: {
+            name: 'Golem.de',
+            url: 'https://rss.golem.de/rss.php?feed=RSS2.0',
+          },
+          bookmarks: [
+            { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
+            { title: 'Reddit', url: 'https://www.reddit.com', color: '#f97316' },
+            { title: 'Mastodon', url: 'https://mastodon.social', color: '#6366f1' },
+            { title: 'Bluesky', url: 'https://bsky.app', color: '#0ea5e9' },
+            { title: 'Instagram', url: 'https://www.instagram.com', color: '#ec4899' },
+            { title: 'X', url: 'https://x.com', color: '#475569' },
+            { title: 'LinkedIn', url: 'https://www.linkedin.com', color: '#0284c7' },
+            { title: 'Twitch', url: 'https://www.twitch.tv', color: '#8b5cf6' },
+          ],
+        },
+      };
 
-      const DEFAULT_FEED = {
-        name: 'Tagesschau',
-        url: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
+      // Aktives Preset auflösen (unbekannte PAGE_THEME-Werte starten mit leerem 24-Slot-Raster)
+      const activePreset = THEME_PRESETS[themeKey] || {
+        greeting: themeLabel,
+        feed: { ...THEME_PRESETS.default.feed },
+        bookmarks: [],
       };
 
       const FALLBACK_NEWS = [
         {
           title: 'RSS-Feed konnte aktuell nicht live abgerufen werden',
-          link: DEFAULT_FEED.url,
+          link: activePreset.feed.url,
           pubDate: new Date().toISOString(),
           description: 'Auf GitHub Pages blockieren manche Quellen öffentliche Proxys oder CORS. Teste eine andere Quelle oder aktualisiere später erneut.',
           source: 'Hinweis',
         },
         {
-          title: 'Dynamisches Raster aktiv (24+ Felder)',
+          title: `Isolierte Datenbank aktiv: ${themeKey}`,
           link: '#bookmarksGrid',
           pubDate: new Date().toISOString(),
-          description: 'Im Bearbeiten-Modus (Zahnrad oben rechts) kannst du mit „+ Feld hinzufügen“ jederzeit weitere Lesezeichen-Slots anlegen.',
-          source: 'Startseite',
+          description: `Diese Seite nutzt die IndexedDB „${DB_NAME}“. Änderungen und JSON-Backups beeinflussen keine anderen Themen-Seiten.`,
+          source: 'Multi-Theme',
         },
         {
-          title: 'Lokale Datenspeicherung in IndexedDB',
+          title: 'Dynamisches Raster (24+ Felder)',
           link: '#topHeader',
           pubDate: new Date().toISOString(),
-          description: 'Alle Lesezeichen, Begrüßung, slotCount und RSS-Quelle werden lokal gespeichert. Nutze JSON-Export für regelmäßige Backups.',
+          description: 'Im Bearbeiten-Modus (Zahnrad oben rechts) kannst du mit „+ Feld hinzufügen“ jederzeit weitere Lesezeichen-Slots anlegen.',
           source: 'Startseite',
         },
       ];
@@ -692,8 +767,8 @@
       let bookmarks = [];
       let slotCount = DEFAULT_SLOT_COUNT;
       let isEditMode = false;
-      let currentFeed = { ...DEFAULT_FEED };
-      let greetingTextValue = '';
+      let currentFeed = { ...activePreset.feed };
+      let greetingTextValue = activePreset.greeting;
       let hideEmptySlots = false;
       let pendingImportData = null;
       let draggedFromSlot = null;
@@ -702,6 +777,7 @@
         mainContent: document.getElementById('mainContent'),
         clockTime: document.getElementById('clockTime'),
         clockDate: document.getElementById('clockDate'),
+        headerThemeBadge: document.getElementById('headerThemeBadge'),
         editModeToggleBtn: document.getElementById('editModeToggleBtn'),
         greetingSection: document.getElementById('greetingSection'),
         greetingText: document.getElementById('greetingText'),
@@ -710,6 +786,7 @@
         hideEmptySlotsToggle: document.getElementById('hideEmptySlotsToggle'),
         editToolbar: document.getElementById('editToolbar'),
         slotStatsBadge: document.getElementById('slotStatsBadge'),
+        activeThemeDbBadge: document.getElementById('activeThemeDbBadge'),
         addBookmarkBtn: document.getElementById('addBookmarkBtn'),
         addSlotBtn: document.getElementById('addSlotBtn'),
         removeSlotBtn: document.getElementById('removeSlotBtn'),
@@ -764,7 +841,7 @@
       };
 
       /* =====================================================================
-         3. INDEXEDDB-DATENBANKSCHICHT
+         3. INDEXEDDB-DATENBANKSCHICHT (PRO THEMA ISOLIERT)
       ===================================================================== */
       function openDatabase() {
         return new Promise((resolve, reject) => {
@@ -832,7 +909,7 @@
           const tx = db.transaction(STORE_SETTINGS, 'readonly');
           const store = tx.objectStore(STORE_SETTINGS);
           const req = store.get(key);
-          req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result.value : fallback);
           req.onerror = () => resolve(fallback);
         });
       }
@@ -864,10 +941,6 @@
         return 'https://' + trimmed;
       }
 
-      /**
-       * Normalisiert eine Hex-Eingabe (mit oder ohne #, 3- oder 6-stellig)
-       * zu einem gültigen 7-stelligen String (#RRGGBB) oder gibt null zurück.
-       */
       function parseHexColor(raw) {
         const cleaned = (raw || '').trim().replace(/^#/, '');
         if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
@@ -891,10 +964,6 @@
         return (parsed || fallback).toLowerCase();
       }
 
-      /**
-       * Berechnet anhand der relativen Luminanz (WCAG-nah) automatisch
-       * dunkle (#0b1220) oder helle (#f8fafc) Schrift für Fallback-Badges.
-       */
       function getContrastTextColor(hexColor, darkColor = '#0b1220', lightColor = '#f8fafc') {
         const parsed = parseHexColor(hexColor);
         if (!parsed) return lightColor;
@@ -921,11 +990,6 @@
         }
       }
 
-      /**
-       * Verhindert Mixed-Content-Fehler auf HTTPS-Seiten:
-       * - Eigene Icon-URLs werden auf https:// hochgestuft (falls http://).
-       * - Liefert eine geordnete Fallback-Kette aus HTTPS-Quellen.
-       */
       function getFaviconCandidates(bookmark) {
         const candidates = [];
         const domain = extractDomain(bookmark.url);
@@ -1045,7 +1109,7 @@
       }
 
       /* =====================================================================
-         5. UHRZEIT & BEGRÜßUNG
+         5. UHRZEIT, BEGRÜßUNG & DYNAMISCHER SEITENTITEL
       ===================================================================== */
       function updateClock() {
         const now = new Date();
@@ -1062,6 +1126,8 @@
 
       function updateGreetingUI() {
         const trimmed = (greetingTextValue || '').trim();
+        document.title = trimmed || themeLabel;
+
         if (trimmed) {
           el.greetingText.textContent = trimmed;
           el.greetingSection.classList.remove('hidden');
@@ -1145,7 +1211,7 @@
 
           const linkEl = document.createElement('a');
           linkEl.href = bm.url;
-          linkEl.target = '_self'; // Öffnet immer im selben Tab/Browser
+          linkEl.target = '_self';
           linkEl.className = 'flex items-center gap-3.5 p-3.5 sm:p-4 h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400/50 rounded-2xl';
           if (isEditMode) {
             linkEl.addEventListener('click', (e) => {
@@ -1354,10 +1420,6 @@
         });
       }
 
-      /**
-       * Bidirektionale Synchronisierung von Color-Picker, HEX-Textfeld,
-       * Hidden-Input, Schnellauswahl-Swatches und Live-Vorschau.
-       */
       function setFallbackColor(rawColor, { updateHexInput = true } = {}) {
         const hexUpper = parseHexColor(rawColor) || DEFAULT_FALLBACK_COLOR.toUpperCase();
         const hexLower = hexUpper.toLowerCase();
@@ -1484,7 +1546,7 @@
         if (bookmarks.length === 0) return;
         const confirmed = await openConfirmModal({
           title: 'Alle Lesezeichen löschen',
-          message: `Sollen wirklich alle ${bookmarks.length} Lesezeichen unwiderruflich gelöscht werden?`,
+          message: `Sollen wirklich alle ${bookmarks.length} Lesezeichen im Thema „${themeLabel}“ unwiderruflich gelöscht werden?`,
           okText: 'Alle löschen',
         });
         if (!confirmed) return;
@@ -1496,11 +1558,13 @@
       }
 
       /* =====================================================================
-         9. JSON IMPORT & EXPORT (abwärtskompatibel)
+         9. JSON IMPORT & EXPORT (THEMEN-SPEZIFISCH & ABWÄRTSKOMPATIBEL)
       ===================================================================== */
       function handleExportJson() {
         const payload = {
-          version: 2,
+          version: 3,
+          theme: themeKey,
+          themeLabel,
           exportedAt: new Date().toISOString(),
           greeting: greetingTextValue,
           hideEmpty: hideEmptySlots,
@@ -1521,24 +1585,35 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `startseite-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `startseite-backup-${themeKey}-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('JSON-Backup wurde heruntergeladen.', 'success');
+        showToast(`Backup für „${themeLabel}“ heruntergeladen.`, 'success');
       }
 
       function handleImportFileSelected(e) {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const parsed = JSON.parse(reader.result);
             const rawList = Array.isArray(parsed) ? parsed : parsed.bookmarks;
             if (!Array.isArray(rawList)) {
               throw new Error('Ungültiges Format');
+            }
+
+            // Warnung über Custom-Modal, falls das Backup zu einem anderen Thema gehört
+            if (parsed.theme && parsed.theme !== themeKey) {
+              const fileThemeName = parsed.themeLabel || parsed.theme;
+              const proceed = await openConfirmModal({
+                title: 'Anderes Thema erkannt',
+                message: `Dieses Backup gehört zum Thema „${fileThemeName}“, du befindest dich aber gerade in „${themeLabel}“. Trotzdem in dieses Thema importieren?`,
+                okText: 'Trotzdem importieren',
+              });
+              if (!proceed) return;
             }
 
             const cleaned = rawList
@@ -1570,7 +1645,7 @@
               feed: importedFeed,
             };
 
-            el.importSummaryText.textContent = `Es wurden ${cleaned.length} Lesezeichen gefunden. Möchtest du deinen aktuellen Stand komplett ersetzen oder die neuen Lesezeichen zusammenführen?`;
+            el.importSummaryText.textContent = `Es wurden ${cleaned.length} Lesezeichen gefunden. Möchtest du deinen aktuellen Stand in „${themeLabel}“ komplett ersetzen oder die neuen Lesezeichen zusammenführen?`;
             el.importModal.classList.remove('hidden');
             el.importModal.classList.add('flex');
           } catch {
@@ -1658,7 +1733,7 @@
         items.slice(0, 9).forEach((item) => {
           const card = document.createElement('a');
           card.href = item.link || '#';
-          card.target = '_self'; // Öffnet immer im selben Tab/Browser
+          card.target = '_self';
           card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
 
           const cleanDesc = stripHtml(item.description || '').slice(0, 140);
@@ -1812,12 +1887,10 @@
           renderBookmarks();
         });
 
-        // Color-Picker -> HEX-Textfeld & Vorschau
         el.bookmarkColorPicker.addEventListener('input', (e) => {
           setFallbackColor(e.target.value, { updateHexInput: true });
         });
 
-        // HEX-Textfeld -> Color-Picker & Vorschau (mit Validierung)
         el.bookmarkHexInput.addEventListener('input', (e) => {
           const parsed = parseHexColor(e.target.value);
           if (parsed) {
@@ -1827,7 +1900,6 @@
           }
         });
 
-        // Beim Verlassen des Textfelds automatisch auf #RRGGBB formatieren oder zurücksetzen
         el.bookmarkHexInput.addEventListener('blur', (e) => {
           const parsed = parseHexColor(e.target.value);
           if (parsed) {
@@ -1910,17 +1982,27 @@
         renderColorPicker();
         bindEvents();
 
+        // Themen-Badges anzeigen
+        el.activeThemeDbBadge.textContent = `DB: ${themeKey}`;
+        if (themeKey !== 'default') {
+          el.headerThemeBadge.textContent = themeLabel;
+          el.headerThemeBadge.classList.remove('hidden');
+        }
+
         try {
           db = await openDatabase();
 
-          greetingTextValue = await dbGetSetting('greeting', '');
+          // Begrüßung laden: null bedeutet "noch nie gespeichert" -> Theme-Standard verwenden.
+          // Leerer String "" bedeutet "vom Benutzer bewusst gelöscht" -> ausgeblendet lassen.
+          const savedGreeting = await dbGetSetting('greeting', null);
+          greetingTextValue = savedGreeting === null ? activePreset.greeting : savedGreeting;
           el.greetingInput.value = greetingTextValue;
           updateGreetingUI();
 
           hideEmptySlots = Boolean(await dbGetSetting('hideEmptySlots', false));
           el.hideEmptySlotsToggle.checked = hideEmptySlots;
 
-          const savedFeed = await dbGetSetting('feed', DEFAULT_FEED);
+          const savedFeed = await dbGetSetting('feed', activePreset.feed);
           if (savedFeed && savedFeed.url) {
             currentFeed = savedFeed;
           }
@@ -1929,7 +2011,7 @@
           if (loadedBookmarks.length === 0) {
             const initialized = await dbGetSetting('initialized', false);
             if (!initialized) {
-              loadedBookmarks = DEFAULT_BOOKMARKS.map((bm, idx) => ({
+              loadedBookmarks = activePreset.bookmarks.map((bm, idx) => ({
                 id: generateId(),
                 title: bm.title,
                 url: bm.url,
@@ -1938,7 +2020,9 @@
                 slot: idx,
                 order: idx,
               }));
-              await dbReplaceAllBookmarks(loadedBookmarks);
+              if (loadedBookmarks.length > 0) {
+                await dbReplaceAllBookmarks(loadedBookmarks);
+              }
               await dbSetSetting('initialized', true);
             }
           }
