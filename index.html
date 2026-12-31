@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Startseite – Lesezeichen & Nachrichten</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1511,7 +1514,7 @@
           const card = document.createElement('a');
           card.href = item.link || '#';
           if (item.link && item.link.startsWith('http')) {
-            card.target = '_blank';
+            card.target = '_self';
             card.rel = 'noopener noreferrer';
           }
           card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-blue-500/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
