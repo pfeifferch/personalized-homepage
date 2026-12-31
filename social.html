@@ -111,27 +111,44 @@
   <!-- Dezente Kopfzeile -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f172a]/85 border-b border-slate-800/70" id="topHeader">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <!-- Uhrzeit, Datum & kleines Logo links -->
+      <!-- Uhrzeit, Datum & Logo links (auf Kategorie-Seiten klickbar -> ./index.html) -->
       <div class="flex items-center gap-2.5 select-none">
-        <svg class="w-5 h-5 shrink-0 rounded-md" viewBox="0 0 128 128" aria-hidden="true">
-          <rect x="6" y="6" width="116" height="116" rx="26" fill="#1e293b" stroke="#334155" stroke-width="4" />
-          <rect x="24" y="26" width="22" height="14" rx="4" fill="#38bdf8" />
-          <rect x="53" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
-          <rect x="82" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
-          <rect x="24" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
-          <rect x="53" y="48" width="22" height="14" rx="4" fill="#38bdf8" />
-          <rect x="82" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
-          <rect x="24" y="78" width="80" height="8" rx="4" fill="#e2e8f0" opacity="0.85" />
-          <rect x="24" y="94" width="52" height="8" rx="4" fill="#64748b" opacity="0.7" />
-        </svg>
+        <a
+          id="brandHomeLink"
+          aria-label="Startseite"
+          class="inline-flex items-center rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+        >
+          <svg class="w-5 h-5 shrink-0 rounded-md" viewBox="0 0 128 128" aria-hidden="true">
+            <rect x="6" y="6" width="116" height="116" rx="26" fill="#1e293b" stroke="#334155" stroke-width="4" />
+            <rect x="24" y="26" width="22" height="14" rx="4" fill="#38bdf8" />
+            <rect x="53" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+            <rect x="82" y="26" width="22" height="14" rx="4" fill="#94a3b8" />
+            <rect x="24" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+            <rect x="53" y="48" width="22" height="14" rx="4" fill="#38bdf8" />
+            <rect x="82" y="48" width="22" height="14" rx="4" fill="#94a3b8" />
+            <rect x="24" y="78" width="80" height="8" rx="4" fill="#e2e8f0" opacity="0.85" />
+            <rect x="24" y="94" width="52" height="8" rx="4" fill="#64748b" opacity="0.7" />
+          </svg>
+        </a>
         <div class="flex items-baseline gap-3">
           <span id="clockTime" class="text-sm font-semibold tracking-tight text-slate-100 tabular-nums">--:--</span>
           <span id="clockDate" class="text-xs text-slate-400 hidden sm:inline">--</span>
         </div>
       </div>
 
-      <!-- Rechte Ecke: Theme-Badge (nur bei benutzerdefiniertem Thema) & Bearbeiten Toggle (Zahnrad) -->
+      <!-- Rechte Ecke: Zurück zur Startseite (nur bei Kategorie-Page), Theme-Badge & Bearbeiten Toggle (Zahnrad) -->
       <div class="flex items-center gap-2">
+        <a
+          id="backToHomeLink"
+          href="./index.html"
+          target="_self"
+          class="hidden items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 text-slate-200 hover:text-sky-300 transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Startseite</span>
+        </a>
         <span
           id="headerThemeBadge"
           class="hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 select-none"
@@ -775,6 +792,8 @@
 
       const el = {
         mainContent: document.getElementById('mainContent'),
+        brandHomeLink: document.getElementById('brandHomeLink'),
+        backToHomeLink: document.getElementById('backToHomeLink'),
         clockTime: document.getElementById('clockTime'),
         clockDate: document.getElementById('clockDate'),
         headerThemeBadge: document.getElementById('headerThemeBadge'),
@@ -1605,7 +1624,6 @@
               throw new Error('Ungültiges Format');
             }
 
-            // Warnung über Custom-Modal, falls das Backup zu einem anderen Thema gehört
             if (parsed.theme && parsed.theme !== themeKey) {
               const fileThemeName = parsed.themeLabel || parsed.theme;
               const proceed = await openConfirmModal({
@@ -1982,18 +2000,30 @@
         renderColorPicker();
         bindEvents();
 
-        // Themen-Badges anzeigen
+        // Themen-Badges & Zurück-zur-Startseite-Navigation
         el.activeThemeDbBadge.textContent = `DB: ${themeKey}`;
-        if (themeKey !== 'default') {
+        const isCategoryPage = themeKey !== 'default';
+        if (isCategoryPage) {
           el.headerThemeBadge.textContent = themeLabel;
           el.headerThemeBadge.classList.remove('hidden');
+
+          el.backToHomeLink.classList.remove('hidden');
+          el.backToHomeLink.classList.add('inline-flex');
+
+          el.brandHomeLink.href = './index.html';
+          el.brandHomeLink.target = '_self';
+          el.brandHomeLink.title = 'Zurück zur Startseite';
+          el.brandHomeLink.classList.add('hover:opacity-85', 'transition-opacity', 'cursor-pointer');
+        } else {
+          el.brandHomeLink.removeAttribute('href');
+          el.brandHomeLink.removeAttribute('target');
+          el.brandHomeLink.removeAttribute('title');
+          el.brandHomeLink.classList.add('cursor-default');
         }
 
         try {
           db = await openDatabase();
 
-          // Begrüßung laden: null bedeutet "noch nie gespeichert" -> Theme-Standard verwenden.
-          // Leerer String "" bedeutet "vom Benutzer bewusst gelöscht" -> ausgeblendet lassen.
           const savedGreeting = await dbGetSetting('greeting', null);
           greetingTextValue = savedGreeting === null ? activePreset.greeting : savedGreeting;
           el.greetingInput.value = greetingTextValue;
