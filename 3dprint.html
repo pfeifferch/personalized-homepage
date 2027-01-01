@@ -684,12 +684,10 @@
             url: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
           },
           bookmarks: [
-  // Unterseiten zuerst
-            { title: '3D-Print', url: './3dprint.html', color: '#38BDF8' },
-            { title: 'SocialMedia', url: './social.html', color: '#3B82F6' },
-            { title: 'Homelab', url: './homelab.html', color: '#6366F1' },
-
-  // Bisherige Standard-Links danach
+            // Unterseiten zuerst
+            { title: '3D-Print', url: './3dprint.html', color: '#10b981' },
+            { title: 'SocialMedia', url: './social.html', color: '#ec4899' },
+            // Bisherige Standard-Links danach
             { title: 'Google', url: 'https://www.google.de', color: '#3b82f6' },
             { title: 'YouTube', url: 'https://www.youtube.com', color: '#f43f5e' },
             { title: 'Gmail', url: 'https://mail.google.com', color: '#ef4444' },
@@ -765,6 +763,7 @@
           link: activePreset.feed.url,
           pubDate: new Date().toISOString(),
           description: 'Auf GitHub Pages blockieren manche Quellen öffentliche Proxys oder CORS. Teste eine andere Quelle oder aktualisiere später erneut.',
+          image: '',
           source: 'Hinweis',
         },
         {
@@ -772,6 +771,7 @@
           link: '#bookmarksGrid',
           pubDate: new Date().toISOString(),
           description: `Diese Seite nutzt die IndexedDB „${DB_NAME}“. Änderungen und JSON-Backups beeinflussen keine anderen Themen-Seiten.`,
+          image: '',
           source: 'Multi-Theme',
         },
         {
@@ -779,6 +779,7 @@
           link: '#topHeader',
           pubDate: new Date().toISOString(),
           description: 'Im Bearbeiten-Modus (Zahnrad oben rechts) kannst du mit „+ Feld hinzufügen“ jederzeit weitere Lesezeichen-Slots anlegen.',
+          image: '',
           source: 'Startseite',
         },
       ];
@@ -963,6 +964,7 @@
         const trimmed = (rawUrl || '').trim();
         if (!trimmed) return '';
         if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (trimmed.startsWith('./') || trimmed.startsWith('../') || trimmed.startsWith('/')) return trimmed;
         return 'https://' + trimmed;
       }
 
@@ -1009,7 +1011,7 @@
 
       function extractDomain(url) {
         try {
-          return new URL(url).hostname.replace(/^www\./, '');
+          return new URL(url, window.location.href).hostname.replace(/^www\./, '');
         } catch {
           return url;
         }
@@ -1078,6 +1080,21 @@
         const tmp = document.createElement('div');
         tmp.innerHTML = html || '';
         return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function extractImageFromHtml(html) {
+        if (!html) return '';
+        const match = String(html).match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (!match || !match[1]) return '';
+        return normalizeImageUrl(match[1]);
+      }
+
+      function normalizeImageUrl(rawUrl) {
+        const url = (rawUrl || '').trim();
+        if (!url) return '';
+        if (url.startsWith('//')) return 'https:' + url;
+        if (url.startsWith('http://')) return url.replace(/^http:\/\//i, 'https://');
+        return url;
       }
 
       function formatRelativeDate(dateStr) {
@@ -1736,7 +1753,7 @@
       }
 
       /* =====================================================================
-         10. NEWSFEED (Multi-Proxy-Fallback: rss2json -> XML-Proxy + DOMParser)
+         10. NEWSFEED (Multi-Proxy-Fallback + Bilder aus RSS/Atom/HTML)
       ===================================================================== */
       function renderNewsSkeleton() {
         el.newsGrid.innerHTML = Array.from({ length: 6 })
@@ -1758,24 +1775,42 @@
           const card = document.createElement('a');
           card.href = item.link || '#';
           card.target = '_self';
-          card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between p-4';
+          card.className = 'group rounded-2xl bg-[#1e293b] border border-slate-700/70 hover:border-[#38bdf8]/70 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between overflow-hidden';
 
           const cleanDesc = stripHtml(item.description || '').slice(0, 140);
           const dateLabel = formatRelativeDate(item.pubDate);
+          const imageUrl = normalizeImageUrl(item.image);
+
+          const mediaBlock = imageUrl
+            ? `
+              <div class="w-full h-36 bg-[#0f172a] overflow-hidden border-b border-slate-800">
+                <img
+                  src="${escapeHtml(imageUrl)}"
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  onerror="this.parentElement?.remove()"
+                />
+              </div>`
+            : '';
 
           card.innerHTML = `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span class="font-medium text-[#38bdf8] truncate">${escapeHtml(item.source || currentFeed.name)}</span>
-                <span class="shrink-0">${escapeHtml(dateLabel)}</span>
+            ${mediaBlock}
+            <div class="p-4 flex flex-col flex-1 justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span class="font-medium text-[#38bdf8] truncate">${escapeHtml(item.source || currentFeed.name)}</span>
+                  <span class="shrink-0">${escapeHtml(dateLabel)}</span>
+                </div>
+                <h3 class="text-sm font-semibold text-slate-100 group-hover:text-[#38bdf8] transition-colors leading-snug line-clamp-2">
+                  ${escapeHtml(item.title)}
+                </h3>
+                ${cleanDesc ? `<p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(cleanDesc)}${cleanDesc.length >= 140 ? '…' : ''}</p>` : ''}
               </div>
-              <h3 class="text-sm font-semibold text-slate-100 group-hover:text-[#38bdf8] transition-colors leading-snug line-clamp-2">
-                ${escapeHtml(item.title)}
-              </h3>
-              ${cleanDesc ? `<p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(cleanDesc)}${cleanDesc.length >= 140 ? '…' : ''}</p>` : ''}
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-[#38bdf8] transition-colors">
-              Weiterlesen →
+              <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-end text-[11px] font-medium text-slate-400 group-hover:text-[#38bdf8] transition-colors">
+                Weiterlesen →
+              </div>
             </div>
           `;
           el.newsGrid.appendChild(card);
@@ -1789,16 +1824,33 @@
           throw new Error('XML-Parserfehler');
         }
 
+        const pickXmlImage = (node, htmlFallback) => {
+          const mediaContent = node.getElementsByTagName('media:content')[0]?.getAttribute('url');
+          const mediaThumb = node.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url');
+          const enclosure = node.querySelector('enclosure[url]');
+          const encUrl = enclosure && (
+            /image/i.test(enclosure.getAttribute('type') || '') ||
+            /\.(jpe?g|png|webp|gif)(\?|$)/i.test(enclosure.getAttribute('url') || '')
+          )
+            ? enclosure.getAttribute('url')
+            : '';
+
+          return normalizeImageUrl(mediaContent || mediaThumb || encUrl || extractImageFromHtml(htmlFallback));
+        };
+
         const rssItems = [...doc.querySelectorAll('item')];
         if (rssItems.length > 0) {
           return rssItems.map((node) => {
             const linkEl = node.querySelector('link');
             const link = (linkEl?.textContent || '').trim();
+            const description = (node.querySelector('description')?.textContent || '').trim();
+            const contentEncoded = (node.getElementsByTagName('content:encoded')[0]?.textContent || '').trim();
             return {
               title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
               link,
               pubDate: (node.querySelector('pubDate')?.textContent || '').trim(),
-              description: (node.querySelector('description')?.textContent || '').trim(),
+              description,
+              image: pickXmlImage(node, contentEncoded || description),
               source: sourceName,
             };
           });
@@ -1808,11 +1860,14 @@
         return atomEntries.map((node) => {
           const linkNode = node.querySelector('link[href]') || node.querySelector('link');
           const link = (linkNode?.getAttribute('href') || linkNode?.textContent || '').trim();
+          const summary = (node.querySelector('summary')?.textContent || '').trim();
+          const content = (node.querySelector('content')?.textContent || '').trim();
           return {
             title: (node.querySelector('title')?.textContent || 'Ohne Titel').trim(),
             link,
             pubDate: (node.querySelector('updated')?.textContent || node.querySelector('published')?.textContent || '').trim(),
-            description: (node.querySelector('summary')?.textContent || node.querySelector('content')?.textContent || '').trim(),
+            description: summary || content,
+            image: pickXmlImage(node, content || summary),
             source: sourceName,
           };
         });
@@ -1831,6 +1886,12 @@
           link: item.link,
           pubDate: item.pubDate,
           description: item.description,
+          image: normalizeImageUrl(
+            item.thumbnail ||
+            item.enclosure?.link ||
+            item.enclosure?.url ||
+            extractImageFromHtml(item.content || item.description)
+          ),
           source: sourceName,
         }));
       }
