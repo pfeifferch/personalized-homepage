@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>IndexedDB Inspector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    pre { tab-size: 2; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0f172a] text-slate-100 font-sans antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">IndexedDB Inspector</h1>
+        <p id="originLabel" class="text-xs font-mono text-slate-400 mt-1">Origin: —</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-sky-500 hover:bg-sky-400 text-[#0b1220] cursor-pointer">
+          Neu laden
+        </button>
+        <button id="copyAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+          Alles kopieren
+        </button>
+        <button id="exportAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+          JSON Export
+        </button>
+      </div>
+    </header>
+
+    <section class="flex flex-wrap items-center gap-3">
+      <input
+        id="filterInput"
+        type="search"
+        placeholder="Nach DB, Store, Key oder Inhalt filtern…"
+        class="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl text-sm bg-[#1e293b] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+      />
+      <label class="inline-flex items-center gap-2 text-xs text-slate-300 bg-[#1e293b] border border-slate-700 px-3.5 py-2.5 rounded-xl cursor-pointer">
+        <input id="compactViewToggle" type="checkbox" class="rounded border-slate-600 text-sky-400 bg-[#0f172a]" />
+        <span>Kompakte Ansicht</span>
+      </label>
+      <span id="summaryBadge" class="text-xs px-3 py-2 rounded-xl bg-[#1e293b] border border-slate-800 text-slate-300 tabular-nums">
+        0 DBs
+      </span>
+    </section>
+
+    <div id="noticeBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 px-4 py-3 text-xs text-amber-200"></div>
+
+    <main id="dbContainer" class="space-y-5"></main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const FALLBACK_DB_NAMES = [
+        'NewTabDashboard_default',
+        'NewTabDashboard_3d-print',
+        'NewTabDashboard_socialmedia',
+        'NewTabDashboard_homelab',
+      ];
+
+      const el = {
+        originLabel: document.getElementById('originLabel'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        copyAllBtn: document.getElementById('copyAllBtn'),
+        exportAllBtn: document.getElementById('exportAllBtn'),
+        filterInput: document.getElementById('filterInput'),
+        compactViewToggle: document.getElementById('compactViewToggle'),
+        summaryBadge: document.getElementById('summaryBadge'),
+        noticeBox: document.getElementById('noticeBox'),
+        dbContainer: document.getElementById('dbContainer'),
+      };
+
+      let latestDump = [];
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openExistingDb(name) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const req = indexedDB.open(name);
+          req.onupgradeneeded = (e) => {
+            // Verhindert, dass nicht existierende DBs dauerhaft angelegt werden
+            e.target.transaction.abort();
+          };
+          req.onsuccess = () => {
+            if (settled) return;
+            settled = true;
+            resolve(req.result);
+          };
+          req.onerror = () => {
+            if (settled) return;
+            settled = true;
+            resolve(null);
+          };
+        });
+      }
+
+      function readStore(db, storeName) {
+        return new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const entries = [];
+          const req = store.openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              entries.push({
+                key: cursor.key,
+                primaryKey: cursor.primaryKey,
+                value: cursor.value,
+              });
+              cursor.continue();
+            } else {
+              resolve(entries);
+            }
+          };
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      async function discoverDatabases() {
+        let usedFallback = false;
+        let names = [];
+
+        if (typeof indexedDB.databases === 'function') {
+          try {
+            const list = await indexedDB.databases();
+            names = (list || []).map((d) => d.name).filter(Boolean);
+          } catch {
+            usedFallback = true;
+          }
+        } else {
+          usedFallback = true;
+        }
+
+        if (names.length === 0) {
+          usedFallback = true;
+          names = [...FALLBACK_DB_NAMES];
+        }
+
+        return { names: [...new Set(names)], usedFallback };
+      }
+
+      async function collectAllData() {
+        const { names, usedFallback } = await discoverDatabases();
+        const dump = [];
+
+        for (const name of names) {
+          const db = await openExistingDb(name);
+          if (!db) continue;
+
+          const stores = [];
+          for (const storeName of [...db.objectStoreNames]) {
+            const records = await readStore(db, storeName);
+            stores.push({
+              name: storeName,
+              keyPath: db.transaction(storeName, 'readonly').objectStore(storeName).keyPath,
+              count: records.length,
+              records,
+            });
+          }
+
+          dump.push({
+            name: db.name,
+            version: db.version,
+            stores,
+          });
+          db.close();
+        }
+
+        el.noticeBox.classList.toggle('hidden', !usedFallback);
+        if (usedFallback) {
+          el.noticeBox.textContent =
+            'Hinweis: indexedDB.databases() wird in diesem Browser nicht vollständig gelistet; es wurde eine Fallback-Prüfung bekannter Datenbanknamen durchgeführt.';
+        }
+
+        return dump;
+      }
+
+      function matchesFilter(text, query) {
+        if (!query) return true;
+        return text.toLowerCase().includes(query.toLowerCase());
+      }
+
+      function renderDump() {
+        const query = el.filterInput.value.trim();
+        const compact = el.compactViewToggle.checked;
+        el.dbContainer.innerHTML = '';
+
+        let visibleDbs = 0;
+        let totalRecords = 0;
+
+        for (const db of latestDump) {
+          const filteredStores = db.stores
+            .map((store) => {
+              const filteredRecords = store.records.filter((rec) => {
+                const hay = JSON.stringify({
+                  db: db.name,
+                  store: store.name,
+                  key: rec.key,
+                  value: rec.value,
+                });
+                return matchesFilter(hay, query);
+              });
+              return { ...store, filteredRecords };
+            })
+            .filter((store) => {
+              if (!query) return true;
+              return (
+                matchesFilter(db.name, query) ||
+                matchesFilter(store.name, query) ||
+                store.filteredRecords.length > 0
+              );
+            });
+
+          if (query && filteredStores.length === 0) continue;
+
+          visibleDbs += 1;
+          const dbRecordCount = filteredStores.reduce((sum, s) => sum + s.filteredRecords.length, 0);
+          totalRecords += dbRecordCount;
+
+          const card = document.createElement('section');
+          card.className = 'rounded-2xl bg-[#1e293b] border border-slate-700/80 overflow-hidden shadow-sm';
+
+          const head = document.createElement('div');
+          head.className = 'px-5 py-3.5 bg-[#0f172a]/70 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2';
+          head.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-sm font-semibold text-sky-300">${escapeHtml(db.name)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">v${db.version}</span>
+              <span class="text-[11px] text-slate-400">${dbRecordCount} Einträge</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-copy-db="${escapeHtml(db.name)}" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+                DB kopieren
+              </button>
+              <button type="button" data-delete-db="${escapeHtml(db.name)}" class="px-2.5 py-1 rounded-lg text-xs bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 cursor-pointer">
+                DB löschen
+              </button>
+            </div>
+          `;
+          card.appendChild(head);
+
+          const body = document.createElement('div');
+          body.className = 'p-4 space-y-4';
+
+          if (filteredStores.length === 0) {
+            body.innerHTML = '<p class="text-xs text-slate-400">Keine Object Stores vorhanden.</p>';
+          } else {
+            for (const store of filteredStores) {
+              const storeBlock = document.createElement('div');
+              storeBlock.className = 'rounded-xl bg-[#0f172a]/80 border border-slate-800 overflow-hidden';
+              storeBlock.innerHTML = `
+                <div class="px-3.5 py-2 border-b border-slate-800 flex items-center justify-between text-xs">
+                  <span class="font-mono font-medium text-slate-200">${escapeHtml(store.name)}</span>
+                  <span class="text-slate-400">${store.filteredRecords.length} / ${store.count}</span>
+                </div>
+              `;
+
+              if (store.filteredRecords.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'px-3.5 py-3 text-xs text-slate-500';
+                empty.textContent = 'Leer';
+                storeBlock.appendChild(empty);
+              } else if (compact) {
+                const pre = document.createElement('pre');
+                pre.className = 'p-3 text-xs font-mono text-slate-200 overflow-x-auto max-h-96';
+                pre.textContent = JSON.stringify(store.filteredRecords, null, 2);
+                storeBlock.appendChild(pre);
+              } else {
+                const list = document.createElement('div');
+                list.className = 'divide-y divide-slate-800/80';
+                for (const rec of store.filteredRecords) {
+                  const row = document.createElement('div');
+                  row.className = 'p-3 space-y-1.5';
+                  row.innerHTML = `
+                    <div class="text-[11px] font-mono text-slate-400">Key: <span class="text-slate-200">${escapeHtml(JSON.stringify(rec.key))}</span></div>
+                    <pre class="text-xs font-mono text-slate-200 overflow-x-auto bg-[#111b2e] p-2.5 rounded-lg border border-slate-800/80">${escapeHtml(JSON.stringify(rec.value, null, 2))}</pre>
+                  `;
+                  list.appendChild(row);
+                }
+                storeBlock.appendChild(list);
+              }
+
+              body.appendChild(storeBlock);
+            }
+          }
+
+          card.appendChild(body);
+          el.dbContainer.appendChild(card);
+        }
+
+        el.summaryBadge.textContent = `${visibleDbs} DBs · ${totalRecords} Einträge`;
+
+        el.dbContainer.querySelectorAll('[data-copy-db]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const dbName = btn.getAttribute('data-copy-db');
+            const obj = latestDump.find((d) => d.name === dbName);
+            await navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
+            btn.textContent = 'Kopiert';
+            setTimeout(() => (btn.textContent = 'DB kopieren'), 1200);
+          });
+        });
+
+        el.dbContainer.querySelectorAll('[data-delete-db]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const dbName = btn.getAttribute('data-delete-db');
+            if (!confirm(`Datenbank „${dbName}“ wirklich löschen?`)) return;
+            const req = indexedDB.deleteDatabase(dbName);
+            req.onsuccess = () => refresh();
+          });
+        });
+      }
+
+      async function refresh() {
+        latestDump = await collectAllData();
+        renderDump();
+      }
+
+      el.originLabel.textContent = `Origin: ${window.location.origin || window.location.href}`;
+      el.refreshBtn.addEventListener('click', refresh);
+      el.filterInput.addEventListener('input', renderDump);
+      el.compactViewToggle.addEventListener('change', renderDump);
+
+      el.copyAllBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(JSON.stringify(latestDump, null, 2));
+        el.copyAllBtn.textContent = 'Kopiert';
+        setTimeout(() => (el.copyAllBtn.textContent = 'Alles kopieren'), 1200);
+      });
+
+      el.exportAllBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(latestDump, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `indexeddb-dump-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>
